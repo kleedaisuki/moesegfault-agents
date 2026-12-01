@@ -9,13 +9,15 @@ const OUTPUT = '.cache/verification';
 const cratePaths = (...crates) => crates.flatMap(crate => [`crates/${crate}`, `legacy/crates/${crate}`]);
 const workerSources = cratePaths('agents-worker').map(dir => `${dir}/src`);
 const nativeJourneyEntries = {
-  'client-tool-families': 'client-tool-families',
-  'native-item-handles': 'native-item-handles',
-  'native-semantics': 'native-semantics',
-  'native-window': 'native-window',
-  'remote-file-input': 'remote-file-input',
-  'response-crash': 'response-crash',
-  'responses-websocket': 'websocket',
+  'client-tool-families.test.mjs': 'client-tool-families.test.mjs',
+  'native-item-handles.test.mjs': 'native-item-handles.test.mjs',
+  'native-semantics.test.mjs': 'native-semantics.test.mjs',
+  'native-window.test.mjs': 'native-window.test.mjs',
+  'remote-file-input.test.mjs': 'remote-file-input.test.mjs',
+  'response-crash.test.mjs': 'response-crash.test.mjs',
+  'responses-websocket.test.mjs': 'websocket.test.mjs',
+  'auxiliary-journey.mjs': 'auxiliary.test.mjs',
+  'prompt-templates-journey.mjs': 'http.test.mjs',
 };
 const COMPONENTS = {
   worker: ['apps/worker', 'scripts/worker-typescript.py', 'scripts/worker-artifact.py', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', ...cratePaths('agents-worker', 'agents-core', 'agents-auth'), 'third_party', 'legacy/third_party', 'wrangler.jsonc', 'scripts/bundle-worker.mjs', 'package.json', 'package-lock.json'],
@@ -47,10 +49,10 @@ function renamedPaths(source, base) {
 }
 
 function nativeJourney(source, file) {
-  const name = /^tests\/worker\/([^/]+)\.test\.mjs$/.exec(file)?.[1];
+  const name = /^tests\/worker\/([^/]+\.mjs)$/.exec(file)?.[1];
   if (!Object.hasOwn(nativeJourneyEntries, name)) return false;
-  const entry = read(source, `tests/worker-typescript/${nativeJourneyEntries[name]}.test.mjs`);
-  return entry.includes(`await import('../worker/${name}.test.mjs')`);
+  const entry = read(source, `tests/worker-typescript/${nativeJourneyEntries[name]}`);
+  return entry.includes(`'../worker/${name}'`);
 }
 
 function archivePathOnly(source, base, file) {
@@ -62,7 +64,7 @@ function archivePathOnly(source, base, file) {
   }
   const before = read(base, file);
   return before !== after && after === before.replaceAll(
-    /(['"`])crates\/agents-worker\/build(?=[/'"`])/g, '$1legacy/crates/agents-worker/build');
+    /(['"`])crates\/agents-worker(?=[/'"`])/g, '$1legacy/crates/agents-worker');
 }
 
 export function fingerprint(source, component, runGit = git) {
@@ -251,7 +253,8 @@ export function selections(source, base, files) {
       checks.worker.push(command(`node:${file}`, ['node', '--test', file], `Changed archived Worker/SDK contract ${file}`));
     }
   }
-  const journeyFiles = files.filter(file => !/^(?:apps\/worker|tests\/worker-typescript)\//.test(file));
+  const journeyFiles = files.filter(file => !/^(?:apps\/worker|tests\/worker-typescript)\//.test(file)
+    && !nativeJourney(source, file));
   const executionLease = journeyFiles.some(file => /execution[-_]lease/.test(file) && !archivePathOnly(source, base, file));
   const journeys = [
     [/^tests\/worker\/dynamic-context-journey\.mjs$/, 'Dynamic Session catalogs preserve provider prefixes across callable tool and instruction revisions'],

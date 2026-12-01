@@ -55,18 +55,24 @@ test('only changed archived contracts run on Rust and shared assertions require 
   const git = (...args) => execFileSync('git', args, { cwd: repository, encoding: 'utf8' }).trim();
   const shared = 'tests/worker/client-tool-families.test.mjs', archiveOnly = 'tests/worker/archive-only.test.mjs';
   const movedBuild = 'tests/worker/moved-build.test.mjs';
+  const lease = 'tests/test_execution_leases_sql.py';
+  const sharedAuxiliary = 'tests/worker/auxiliary-journey.mjs';
   const entry = 'tests/worker-typescript/client-tool-families.test.mjs';
   const workerBuild = "const build = 'crates/agents-worker/build';\n";
+  const leaseSource = "SOURCE = 'crates/agents-worker/src/execution_leases.rs'\n";
   git('init', '--quiet');
   git('config', 'user.name', 'Selection fixture'); git('config', 'user.email', 'fixture@example.invalid');
   mkdirSync(path.join(repository, 'tests/worker'), { recursive: true });
   mkdirSync(path.join(repository, 'tests/worker-typescript'), { recursive: true });
-  for (const file of [shared, archiveOnly, movedBuild]) writeFileSync(path.join(repository, file), workerBuild);
+  for (const file of [shared, archiveOnly, movedBuild, sharedAuxiliary]) writeFileSync(path.join(repository, file), workerBuild);
+  writeFileSync(path.join(repository, lease), leaseSource);
   git('add', '.'); git('commit', '--quiet', '-m', 'fixture baseline');
   const base = git('rev-parse', 'HEAD');
   writeFileSync(path.join(repository, movedBuild), workerBuild.replace('crates/', 'legacy/crates/'));
-  for (const file of [shared, archiveOnly]) writeFileSync(path.join(repository, file), workerBuild + 'assert.equal(response.status, 404);\n');
+  writeFileSync(path.join(repository, lease), leaseSource.replace('crates/', 'legacy/crates/'));
+  for (const file of [shared, archiveOnly, sharedAuxiliary]) writeFileSync(path.join(repository, file), workerBuild + 'assert.equal(response.status, 404);\n');
   writeFileSync(path.join(repository, entry), "await import('../worker/client-tool-families.test.mjs');\n");
+  writeFileSync(path.join(repository, 'tests/worker-typescript/auxiliary.test.mjs'), "import { runAuxiliaryJourney } from '../worker/auxiliary-journey.mjs';\n");
   git('add', '.'); git('commit', '--quiet', '-m', 'new contract assertions');
   const source = git('rev-parse', 'HEAD');
   try {
@@ -74,6 +80,7 @@ test('only changed archived contracts run on Rust and shared assertions require 
     const receipt = plan(source, [{ source_sha: base, run_id: '42',
       components: ['worker', 'native', 'container', 'dashboard', 'tooling'] }]);
     assert.deepEqual(receipt.checks.worker.map(check => check.id), [`node:${archiveOnly}`]);
+    assert.ok(receipt.checks.rust.some(check => check.id === `python:${lease}`));
     assert.equal(receipt.typescript_worker_tests, true);
   } finally { process.chdir(previous); }
 });
