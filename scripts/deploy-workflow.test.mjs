@@ -116,6 +116,14 @@ test('native Worker uses the current tested source while other component sources
   assert.ok(workflow.includes('assembly_source_sha:process.env.GITHUB_SHA'));
 });
 
+test('bare Wrangler cannot publish the archived Rust Worker', () => {
+  const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  for (const target of [config, ...Object.values(config.env)]) {
+    assert.equal(target.main, undefined);
+    assert.equal(target.build, undefined);
+  }
+});
+
 const operatorJob = workflow.slice(workflow.indexOf('  operator_usage:'), workflow.indexOf('  deploy:'));
 const deploymentJob = workflow.slice(workflow.indexOf('  deploy:'));
 

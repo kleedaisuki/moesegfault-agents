@@ -41,6 +41,7 @@ jobs:
     outputs:
       rust: ${{ steps.paths.outputs.rust }}
       worker: ${{ steps.paths.outputs.worker }}
+      typescript_worker_tests: ${{ steps.paths.outputs.typescript_worker_tests }}
       dashboard: ${{ steps.paths.outputs.dashboard }}
       dashboard_browser: ${{ steps.paths.outputs.dashboard_browser }}
       container: ${{ steps.paths.outputs.container }}
@@ -171,9 +172,9 @@ jobs:
           npm run build:worker:production-preview
           cmp .temp/worker-typescript/bundle/index.js .temp/worker-typescript/production-preview/index.js
       - uses: ./.github/actions/build-rust-worker-oracle
-        if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.tooling == 'true'
+        if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.tooling == 'true' || needs.changes.outputs.typescript_worker_tests == 'true'
       - name: Check changed native Worker or fixture contracts
-        if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.tooling == 'true'
+        if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.tooling == 'true' || needs.changes.outputs.typescript_worker_tests == 'true'
         env:
           MAGENTS_CURRENT_SCHEMA_PYTHON: python
         run: |

@@ -9,7 +9,7 @@
     "build:worker:production-preview": "python3 scripts/worker-typescript.py bundle-production",
     "build:dashboard": "npm --prefix apps/dashboard run build",
     "dev": "python3 scripts/worker-typescript.py dev",
-    "dev:legacy": "wrangler dev --env staging",
+    "dev:legacy": "npm run build:worker:legacy && wrangler dev legacy/crates/agents-worker/build/worker/shim.mjs --env staging",
     "deploy:staging": "python3 scripts/worker-typescript.py deploy-staging",
     "deploy:production": "python3 scripts/worker-artifact.py deploy-production",
     "upload:staging:typescript": "python3 scripts/worker-typescript.py upload-staging",

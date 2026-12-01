@@ -83,7 +83,8 @@ requires the explicit production environment, successful same-source CI identity
 adopted component provenance, intact native modules and the rendered native
 configuration. `-- --dry-run` retains those checks while prohibiting upload and
 container rollout. Bare `wrangler deploy` against canonical `wrangler.jsonc`
-is an archived-reference operation, not the native production release command.
+has no entry point. Production publishes the sealed TypeScript entry from
+`main`; the archived Rust runtime is selected explicitly for local comparison.
 Missing environment-paired secrets stop delivery before infrastructure changes.
 Container images are published before the Worker changes because their rollout
 is not transactional; the exact tested daemon image is still reused.
@@ -143,7 +144,8 @@ partial green CI from the full-release path.
 ```sh
 gh workflow run ci.yml --ref main
 gh run list --workflow ci.yml
-gh workflow run deploy.yml --ref main -f environment=staging -f source_run=RUN_ID
+gh workflow run rewrite.yml --ref main -f deploy_staging=true
+gh workflow run deploy.yml --ref main -f environment=production -f source_run=RUN_ID
 ```
 
 The deploy environment serializes releases and never cancels an in-flight rollout. Configure protected reviewers for the GitHub `production` environment. Do not deploy an unreviewed arbitrary branch to production.

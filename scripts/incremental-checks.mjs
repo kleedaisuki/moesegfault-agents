@@ -8,6 +8,15 @@ const SHA = /^[a-f0-9]{40}$/;
 const OUTPUT = '.cache/verification';
 const cratePaths = (...crates) => crates.flatMap(crate => [`crates/${crate}`, `legacy/crates/${crate}`]);
 const workerSources = cratePaths('agents-worker').map(dir => `${dir}/src`);
+const nativeJourneyEntries = {
+  'client-tool-families': 'client-tool-families',
+  'native-item-handles': 'native-item-handles',
+  'native-semantics': 'native-semantics',
+  'native-window': 'native-window',
+  'remote-file-input': 'remote-file-input',
+  'response-crash': 'response-crash',
+  'responses-websocket': 'websocket',
+};
 const COMPONENTS = {
   worker: ['apps/worker', 'scripts/worker-typescript.py', 'scripts/worker-artifact.py', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', ...cratePaths('agents-worker', 'agents-core', 'agents-auth'), 'third_party', 'legacy/third_party', 'wrangler.jsonc', 'scripts/bundle-worker.mjs', 'package.json', 'package-lock.json'],
   native: ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', ...cratePaths('agents-core', 'agents-auth', 'magents', 'workspace-daemon')],
@@ -25,15 +34,35 @@ const renames = new Map();
 function renamedPaths(source, base) {
   const key = `${source}:${base}`;
   if (!renames.has(key)) {
-    const records = git('diff', '--find-renames', '--name-status', '-z', base, source).split('\0');
+    const records = git('diff', '--find-renames', '--diff-filter=R', '--name-status', '-z', base, source).split('\0');
     const originals = new Map();
     for (let i = 0; records[i];) {
-      const status = records[i++], original = records[i++];
-      if (status.startsWith('R')) originals.set(records[i++], original);
+      i++;
+      const original = records[i++];
+      originals.set(records[i++], original);
     }
     renames.set(key, originals);
   }
   return renames.get(key);
+}
+
+function nativeJourney(source, file) {
+  const name = /^tests\/worker\/([^/]+)\.test\.mjs$/.exec(file)?.[1];
+  if (!Object.hasOwn(nativeJourneyEntries, name)) return false;
+  const entry = read(source, `tests/worker-typescript/${nativeJourneyEntries[name]}.test.mjs`);
+  return entry.includes(`await import('../worker/${name}.test.mjs')`);
+}
+
+function archivePathOnly(source, base, file) {
+  const after = read(source, file);
+  if (!after) return false;
+  if (file.startsWith('legacy/')) {
+    const original = renamedPaths(source, base).get(file);
+    return original !== undefined && after === read(base, original);
+  }
+  const before = read(base, file);
+  return before !== after && after === before.replaceAll(
+    /(['"`])crates\/agents-worker\/build(?=[/'"`])/g, '$1legacy/crates/agents-worker/build');
 }
 
 export function fingerprint(source, component, runGit = git) {
@@ -217,9 +246,13 @@ export function selections(source, base, files) {
       }
     }
     if (/^(scripts\/.*\.test\.mjs|tests\/e2e\/.*(?:\.test|_contract)\.mjs)$/.test(file)) checks.tooling.push(command(`node:${file}`, ['node', '--test', file], `Changed tooling contract ${file}`));
-    if (/^tests\/worker\/.*\.test\.mjs$/.test(file) && !file.endsWith('/http.test.mjs')) checks.worker.push(command(`node:${file}`, ['node', '--test', file], `Changed real Worker/SDK contract ${file}`));
+    if (/^tests\/worker\/.*\.test\.mjs$/.test(file) && !file.endsWith('/http.test.mjs')
+        && !nativeJourney(source, file) && !archivePathOnly(source, base, file)) {
+      checks.worker.push(command(`node:${file}`, ['node', '--test', file], `Changed archived Worker/SDK contract ${file}`));
+    }
   }
-  const executionLease = files.some(file => /execution[-_]lease/.test(file));
+  const journeyFiles = files.filter(file => !/^(?:apps\/worker|tests\/worker-typescript)\//.test(file));
+  const executionLease = journeyFiles.some(file => /execution[-_]lease/.test(file) && !archivePathOnly(source, base, file));
   const journeys = [
     [/^tests\/worker\/dynamic-context-journey\.mjs$/, 'Dynamic Session catalogs preserve provider prefixes across callable tool and instruction revisions'],
     [/^tests\/worker\/dynamic-context-journey\.mjs$/, 'Dynamic Session catalog revisions close stale calls and preserve caller tool ownership'],
@@ -245,7 +278,7 @@ export function selections(source, base, files) {
   for (const [pattern, name] of journeys) {
     // Lease fixture controls belong to the new actor journey, not the accepted endpoint baseline.
     if (executionLease && name === 'Responses auxiliary compact and count') continue;
-    if (files.some(file => pattern.test(file))) checks.worker.push(command(`journey:${name}`,
+    if (journeyFiles.some(file => pattern.test(file) && !archivePathOnly(source, base, file))) checks.worker.push(command(`journey:${name}`,
       ['node', '--test', 'tests/worker/http.test.mjs'], 'Changed behavior: bounded compiled-Worker journey', { MAGENTS_WORKER_CASE: name }));
   }
   if (files.some(file => /^apps\/dashboard\//.test(file))) {
@@ -450,7 +483,8 @@ export function plan(source, baselines, containerScope = 'incremental', verifica
     reusedChecks.push(...selected.reused_checks.map(check => ({...check, job})));
   }
   const requiredJobs = ['changes', ...Object.entries(components).filter(([component, details]) => details.action === 'build' || checks[JOBS[component]].length > 0 || (component === 'tooling' && checks.current_sdk.length > 0)).map(([component]) => JOBS[component])];
-  return { schema_version: 1, source_sha: source, policy: 'incremental-only', diagnostic_only_components: containerScope === 'startup-1g' ? ['container'] : [], planned_checks_are_not_results: true,
+  const typescriptWorkerTests = [...changedFiles].some(file => nativeJourney(source, file));
+  return { schema_version: 1, source_sha: source, policy: 'incremental-only', typescript_worker_tests: typescriptWorkerTests, diagnostic_only_components: containerScope === 'startup-1g' ? ['container'] : [], planned_checks_are_not_results: true,
     required_jobs: requiredJobs, reused_checks: reusedChecks, required_remediations: [...new Set(Object.values(components).flatMap(component => ((component.baseline.selection_base ?? component.baseline).unresolved_checks ?? []).map(check => check.id)))], receipt_paths: { rust: ['rust.json', 'native-build.json'], worker: ['worker-rust.json', 'worker-journeys.json'], dashboard: ['dashboard.json'], container: ['container.json'], tooling: ['tooling.json', 'current_sdk.json'] },
     changed_files: [...changedFiles].sort(), native_packages: nativePackages, components, checks };
 }
@@ -514,7 +548,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const receipt = plan(git('rev-parse', 'HEAD'), baselines, process.env.CONTAINER_SCOPE ?? 'incremental', process.env.VERIFICATION_SCOPE ?? 'incremental');
     mkdirSync(OUTPUT, { recursive: true });
     writeFileSync(`${OUTPUT}/plan.json`, JSON.stringify(receipt, null, 2) + '\n');
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `dashboard_browser=${receipt.checks.dashboard.some(check => check.argv.includes('test:browser'))}\n`);
+    if (process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, `dashboard_browser=${receipt.checks.dashboard.some(check => check.argv.includes('test:browser'))}\n`);
+      appendFileSync(process.env.GITHUB_OUTPUT, `typescript_worker_tests=${receipt.typescript_worker_tests ?? false}\n`);
+    }
     for (const [component, details] of Object.entries(receipt.components)) {
       const job = JOBS[component];
       const required = details.action === 'build' || receipt.checks[job].length > 0 || (job === 'tooling' && receipt.checks.current_sdk.length > 0);

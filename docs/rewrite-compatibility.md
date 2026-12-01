@@ -421,8 +421,10 @@ or upload a production Worker. The reviewed **Deploy** workflow now selects a
 distinct same-source `worker-typescript` artifact and verifies the entry and
 reachable modules before using `no_bundle`. Historical Rust artifacts still
 serve as reference evidence and cannot be selected as the production entry by
-that workflow or `npm run deploy:production`. The canonical raw Wrangler file
-remains the explicit archived reference. See [production assembly](deployment.md).
+that workflow or `npm run deploy:production`. The canonical Wrangler file
+defines bindings without choosing a Worker entry. Use an explicit archived
+command for Rust; a bare Wrangler deploy cannot pick the archive implicitly.
+See [production assembly](deployment.md).
 The checked-in production configuration was exercised with a `no_bundle` dry-run.
 The initial live cutover used the version-only promotion recorded below, not
 the GitHub workflow.
