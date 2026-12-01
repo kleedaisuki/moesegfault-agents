@@ -1,14 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  Bot,
-  Plus,
-  Terminal,
-  Settings2,
-  Trash2,
-} from "lucide-react";
+import { ArrowUpRight, Plus, Terminal, Settings2, Trash2 } from "lucide-react";
 import {
   request,
   apiBaseUrl,
@@ -19,7 +12,20 @@ import {
   type Skill,
   type ToolServices,
 } from "./api";
-import { ErrorNotice, Empty, Modal } from "./ui";
+import {
+  Button,
+  Check,
+  Empty,
+  ErrorNotice,
+  Field,
+  IconButton,
+  Input,
+  Loading,
+  Modal,
+  Select,
+  Sigil,
+  Textarea,
+} from "./ui";
 import { Conversation } from "./Conversation";
 import { ToolServicesEditor } from "./ToolServicesEditor";
 const workspaceTools = [
@@ -53,88 +59,91 @@ export function Agents() {
     return <Conversation agent={selected} back={() => setSelected(null)} />;
   return (
     <>
-      <header className="page-header">
-        <div>
-          <h1>
-            {t("Your agents")}
-            <span className="count">{agents.data?.data.length ?? "—"}</span>
-          </h1>
-        </div>
-        <button className="primary" onClick={() => setEditing("new")}>
-          <Plus size={17} />
+      <header className="page-head">
+        <h1>
+          {t("Your agents")}
+          <span className="tally">{agents.data?.data.length ?? "—"}</span>
+        </h1>
+        <Button variant="primary" onClick={() => setEditing("new")}>
+          <Plus size={16} />
           {t("New agent")}
-        </button>
+        </Button>
       </header>
       <ErrorNotice error={agents.error ?? remove.error} />
       {agents.isPending ? (
-        <Empty title={t("Loading agents…")} />
+        <Loading label={t("Loading agents…")} />
       ) : agents.data?.data.length ? (
         <div className="agent-grid">
           {agents.data.data.map((agent) => (
-            <article className="agent-card" key={agent.id}>
-              <div className="card-top">
-                <span className="agent-icon">
-                  <Bot size={23} />
-                </span>
-                <span className="chip">{agent.model.provider}</span>
-              </div>
-              <button className="card-title" onClick={() => setSelected(agent)}>
-                {agent.name}
-                <ArrowUpRight size={18} />
-              </button>
-              <p className="model-name">{agent.model.model}</p>
-              <div className="card-bottom">
-                <span>
-                  <Terminal size={14} />
-                  {agent.workspace ? t("Workspace enabled") : t("Harness only")}
-                </span>
-                <div>
-                  <button
-                    className="icon"
-                    aria-label={t("Edit {{name}}", { name: agent.name })}
-                    onClick={() => setEditing(agent)}
-                  >
-                    <Settings2 size={16} />
-                  </button>
-                  <button
-                    className="icon danger"
-                    aria-label={t("Delete {{name}}", { name: agent.name })}
-                    disabled={remove.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          t(
-                            "Delete {{name}}? Existing session data is not erased by this action.",
-                            { name: agent.name },
-                          ),
-                        )
+            <article className="agent" key={agent.id}>
+              <Sigil seed={agent.id} />
+              <div className="agent-actions">
+                <IconButton
+                  label={t("Edit {{name}}", { name: agent.name })}
+                  onClick={() => setEditing(agent)}
+                >
+                  <Settings2 size={16} />
+                </IconButton>
+                <IconButton
+                  label={t("Delete {{name}}", { name: agent.name })}
+                  className="danger"
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        t(
+                          "Delete {{name}}? Existing session data is not erased by this action.",
+                          { name: agent.name },
+                        ),
                       )
-                        remove.mutate(agent.id);
-                    }}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
+                    )
+                      remove.mutate(agent.id);
+                  }}
+                >
+                  <Trash2 size={16} />
+                </IconButton>
               </div>
+              <h2>
+                <button
+                  className="agent-open"
+                  onClick={() => setSelected(agent)}
+                >
+                  {agent.name}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </button>
+              </h2>
+              <p className="agent-model mono">{agent.model.model}</p>
+              <footer>
+                <span className="moe-badge" data-tone="neutral">
+                  {agent.model.provider}
+                </span>
+                {agent.workspace && (
+                  <span
+                    className="agent-workspace"
+                    title={t("Workspace enabled")}
+                  >
+                    <Terminal size={14} aria-hidden="true" />
+                    <span className="moe-visually-hidden">
+                      {t("Workspace enabled")}
+                    </span>
+                  </span>
+                )}
+              </footer>
             </article>
           ))}
-          <button className="new-card" onClick={() => setEditing("new")}>
-            <Plus size={23} />
-            <span>{t("New agent")}</span>
-          </button>
         </div>
       ) : (
         !agents.error && (
           <Empty title={t("No agents")}>
-            <button className="primary" onClick={() => setEditing("new")}>
+            <Button variant="primary" onClick={() => setEditing("new")}>
               <Plus size={16} />
               {t("Create agent")}
-            </button>
+            </Button>
           </Empty>
         )
       )}
-      <details className="api-details">
-        <summary>API</summary>
+      <details className="api-details moe-panel">
+        <summary className="moe-panel__header">API</summary>
         <pre>{`from openai import OpenAI
 
 client = OpenAI(base_url="${apiBaseUrl()}", api_key="YOUR_API_KEY", max_retries=0)
@@ -354,20 +363,18 @@ function AgentEditor({ agent, close }: { agent?: Agent; close: () => void }) {
           save.mutate();
         }}
       >
-        <label>
-          {t("Name")}
-          <input
+        <Field label={t("Name")}>
+          <Input
             required
             maxLength={100}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("Research companion")}
           />
-        </label>
+        </Field>
         <div className="form-row">
-          <label>
-            {t("Provider")}
-            <select
+          <Field label={t("Provider")}>
+            <Select
               required
               value={selectedProvider}
               onChange={(e) => changeProvider(e.target.value)}
@@ -392,13 +399,13 @@ function AgentEditor({ agent, close }: { agent?: Agent; close: () => void }) {
                 </option>
               ))}
               <option value="byok">{t("Your API key")}</option>
-            </select>
-          </label>
-          <label>
-            {t("Model")}
-            <input
+            </Select>
+          </Field>
+          <Field label={t("Model")}>
+            <Input
               required
               list="models"
+              className="mono"
               value={model}
               onChange={(e) => changeModel(e.target.value)}
               disabled={
@@ -419,13 +426,12 @@ function AgentEditor({ agent, close }: { agent?: Agent; close: () => void }) {
                 />
               ))}
             </datalist>
-          </label>
+          </Field>
         </div>
         {selectedProvider !== "byok" && <ErrorNotice error={models.error} />}
         {selectedProvider === "byok" && (
-          <label>
-            {t("Saved API key")}
-            <select
+          <Field label={t("Saved API key")}>
+            <Select
               required={modelEdited}
               value={credentialId}
               onChange={(e) => changeCredential(e.target.value)}
@@ -440,95 +446,26 @@ function AgentEditor({ agent, close }: { agent?: Agent; close: () => void }) {
                       : t("OpenAI-compatible API"))}
                 </option>
               ))}
-            </select>
+            </Select>
             <ErrorNotice error={credentials.error} />
-          </label>
+          </Field>
         )}
-        <details className="model-limits">
-          <summary>{t("Model transport")}</summary>
-          <label>
-            {t("API transport")}
-            <select
-              value={protocol}
-              onChange={(event) => {
-                setModelEdited(true);
-                setProtocolExplicit(true);
-                setProtocol(
-                  event.target.value as
-                    NonNullable<Agent["model"]["protocol"]> | "",
-                );
-              }}
-            >
-              <option value="">{t("Provider default")}</option>
-              <option value="openai" disabled={anthropicKey}>
-                {t("Chat Completions")}
-              </option>
-              <option value="responses" disabled={anthropicKey}>
-                Responses
-              </option>
-              <option value="anthropic" disabled={!anthropicKey}>
-                Anthropic Messages
-              </option>
-            </select>
-          </label>
-        </details>
-        {selectedProvider === "byok" && (
-          <details className="model-limits">
-            <summary>{t("Model limits")}</summary>
-            <div className="form-row">
-              <label>
-                {t("Context window")}
-                <input
-                  type="number"
-                  min={2}
-                  max={4294967295}
-                  step={1}
-                  required
-                  value={contextWindow}
-                  onChange={(e) => {
-                    setModelEdited(true);
-                    setContextWindow(Number(e.target.value));
-                  }}
-                />
-              </label>
-              <label>
-                {t("Maximum output tokens")}
-                <input
-                  type="number"
-                  min={1}
-                  max={contextWindow - 1}
-                  step={1}
-                  required
-                  value={maxOutputTokens}
-                  onChange={(e) => {
-                    setModelEdited(true);
-                    setMaxOutputTokens(Number(e.target.value));
-                  }}
-                />
-              </label>
-            </div>
-            <p className="hint">
-              {t(
-                "Use your API’s model limits. Context compaction is calculated from this window.",
-              )}
-            </p>
-          </details>
-        )}
-        <label>
-          {t("Instructions")}
-          <textarea
+        <Field label={t("Instructions")}>
+          <Textarea
             rows={5}
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             placeholder={t("What should this agent know?")}
           />
-        </label>
-        <p className="hint">
+        </Field>
+        <p className="moe-field__hint pinned-hint">
           {t("Pinned when a session starts. Changes apply to new sessions.")}
         </p>
-        <label className="range-label">
-          {t("Compact context")}
-          <strong>{percent}%</strong>
+        <label className="moe-field range-field">
+          <span className="moe-field__label">
+            {t("Compact context")}
+            <output className="mono">{percent}%</output>
+          </span>
           <input
             aria-label={t("Compact context percentage")}
             type="range"
@@ -539,81 +476,143 @@ function AgentEditor({ agent, close }: { agent?: Agent; close: () => void }) {
             onChange={(e) => setPercent(Number(e.target.value))}
           />
         </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={workspace}
-            onChange={(e) => {
-              setWorkspace(e.target.checked);
-              if (
-                e.target.checked &&
-                !selectedTools.some((tool) => workspaceTools.includes(tool))
-              )
-                setSelectedTools((previous) => [
-                  ...previous,
-                  ...workspaceTools,
-                ]);
-            }}
-          />{" "}
-          {t("Persistent workspace")}
-        </label>
-        <details className="model-limits">
-          <summary>{t("Tools")}</summary>
-          {Object.entries(toolLabels)
-            .filter(([tool]) => workspace || tool === "time")
-            .map(([tool, label]) => (
-              <label className="check" key={tool}>
-                <input
-                  type="checkbox"
-                  checked={selectedTools.includes(tool)}
-                  onChange={(event) =>
-                    setSelectedTools((previous) =>
-                      event.target.checked
-                        ? [...previous, tool]
-                        : previous.filter((name) => name !== tool),
-                    )
-                  }
-                />
-                {t(label)}
-              </label>
-            ))}
-        </details>
-        <ToolServicesEditor
-          value={toolServices}
-          onChange={(next) => {
-            setToolServices(next);
-            setServicesEdited(true);
+        <Check
+          checked={workspace}
+          onChange={(e) => {
+            setWorkspace(e.target.checked);
+            if (
+              e.target.checked &&
+              !selectedTools.some((tool) => workspaceTools.includes(tool))
+            )
+              setSelectedTools((previous) => [...previous, ...workspaceTools]);
           }}
-        />
-        <fieldset className="skill-selection">
-          <legend>{t("Skills")}</legend>
+        >
+          {t("Persistent workspace")}
+        </Check>
+        <div className="disclosures">
+          <details className="disclosure">
+            <summary>{t("Model transport")}</summary>
+            <Field label={t("API transport")}>
+              <Select
+                value={protocol}
+                onChange={(event) => {
+                  setModelEdited(true);
+                  setProtocolExplicit(true);
+                  setProtocol(
+                    event.target.value as
+                      NonNullable<Agent["model"]["protocol"]> | "",
+                  );
+                }}
+              >
+                <option value="">{t("Provider default")}</option>
+                <option value="openai" disabled={anthropicKey}>
+                  {t("Chat Completions")}
+                </option>
+                <option value="responses" disabled={anthropicKey}>
+                  Responses
+                </option>
+                <option value="anthropic" disabled={!anthropicKey}>
+                  Anthropic Messages
+                </option>
+              </Select>
+            </Field>
+          </details>
+          {selectedProvider === "byok" && (
+            <details className="disclosure">
+              <summary>{t("Model limits")}</summary>
+              <div className="form-row">
+                <Field label={t("Context window")}>
+                  <Input
+                    type="number"
+                    className="mono"
+                    min={2}
+                    max={4294967295}
+                    step={1}
+                    required
+                    value={contextWindow}
+                    onChange={(e) => {
+                      setModelEdited(true);
+                      setContextWindow(Number(e.target.value));
+                    }}
+                  />
+                </Field>
+                <Field label={t("Maximum output tokens")}>
+                  <Input
+                    type="number"
+                    className="mono"
+                    min={1}
+                    max={contextWindow - 1}
+                    step={1}
+                    required
+                    value={maxOutputTokens}
+                    onChange={(e) => {
+                      setModelEdited(true);
+                      setMaxOutputTokens(Number(e.target.value));
+                    }}
+                  />
+                </Field>
+              </div>
+            </details>
+          )}
+          <details className="disclosure">
+            <summary>{t("Tools")}</summary>
+            <div className="choices">
+              {Object.entries(toolLabels)
+                .filter(([tool]) => workspace || tool === "time")
+                .map(([tool, label]) => (
+                  <Check
+                    key={tool}
+                    checked={selectedTools.includes(tool)}
+                    onChange={(event) =>
+                      setSelectedTools((previous) =>
+                        event.target.checked
+                          ? [...previous, tool]
+                          : previous.filter((name) => name !== tool),
+                      )
+                    }
+                  >
+                    {t(label)}
+                  </Check>
+                ))}
+            </div>
+          </details>
+          <ToolServicesEditor
+            value={toolServices}
+            onChange={(next) => {
+              setToolServices(next);
+              setServicesEdited(true);
+            }}
+          />
+        </div>
+        <fieldset className="choices">
+          <legend className="moe-field__label">{t("Skills")}</legend>
           <ErrorNotice error={skills.error} />
           {skills.data?.data.length
             ? skills.data.data.map((skill) => (
-                <label className="check" key={skill.name}>
-                  <input
-                    type="checkbox"
-                    checked={selectedSkills.includes(skill.name)}
-                    onChange={(e) =>
-                      setSelectedSkills((previous) =>
-                        e.target.checked
-                          ? [...previous, skill.name]
-                          : previous.filter((name) => name !== skill.name),
-                      )
-                    }
-                  />
-                  {skill.name}
-                </label>
+                <Check
+                  key={skill.name}
+                  checked={selectedSkills.includes(skill.name)}
+                  onChange={(e) =>
+                    setSelectedSkills((previous) =>
+                      e.target.checked
+                        ? [...previous, skill.name]
+                        : previous.filter((name) => name !== skill.name),
+                    )
+                  }
+                >
+                  <span className="mono">{skill.name}</span>
+                </Check>
               ))
-            : !skills.error && <p className="hint">{t("No skills")}</p>}
+            : !skills.error && <p className="quiet">{t("No skills")}</p>}
         </fieldset>
         <ErrorNotice error={save.error} />
         <footer>
-          <button type="button" onClick={close}>
+          <Button type="button" onClick={close}>
             {t("Cancel")}
-          </button>
-          <button
-            className="primary"
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
             disabled={
               save.isPending ||
               (modelEdited &&
@@ -623,7 +622,7 @@ function AgentEditor({ agent, close }: { agent?: Agent; close: () => void }) {
             }
           >
             {save.isPending ? t("Saving…") : t("Save agent")}
-          </button>
+          </Button>
         </footer>
       </form>
     </Modal>

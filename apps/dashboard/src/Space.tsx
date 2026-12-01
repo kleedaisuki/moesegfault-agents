@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  Archive,
   Download,
   FileText,
   Pencil,
@@ -23,7 +24,16 @@ import {
   type SpaceInfo,
   type WorkspaceVersion,
 } from "./space-api";
-import { Empty, ErrorNotice, Modal } from "./ui";
+import {
+  Button,
+  Empty,
+  ErrorNotice,
+  Field,
+  IconButton,
+  Input,
+  Loading,
+  Modal,
+} from "./ui";
 
 export function Space() {
   const { t } = useTranslation();
@@ -35,29 +45,41 @@ export function Space() {
   });
   return (
     <>
-      <header className="page-header">
-        <div className="space-heading">
+      <header className="page-head">
+        <div className="title-with-action">
           <h1>{space.data?.name || t("Space")}</h1>
-          <button
-            className="icon"
-            aria-label={t("Rename space")}
+          <IconButton
+            label={t("Rename space")}
             onClick={() => setRenaming(true)}
             disabled={!space.data}
           >
-            <Pencil size={18} />
-          </button>
+            <Pencil size={16} />
+          </IconButton>
         </div>
         {space.data && (
-          <span className="space-storage">
-            <span className="sr-only">{t("Space storage")}: </span>
-            {formattedBytes(space.data.usage.bytes)} /{" "}
-            {formattedBytes(space.data.usage.limit_bytes)}
-          </span>
+          <div className="space-storage">
+            <span className="mono">
+              <span className="moe-visually-hidden">
+                {t("Space storage")}:{" "}
+              </span>
+              {formattedBytes(space.data.usage.bytes)} /{" "}
+              {formattedBytes(space.data.usage.limit_bytes)}
+            </span>
+            <progress
+              className="moe-progress"
+              aria-hidden="true"
+              max={space.data.usage.limit_bytes || 1}
+              value={Math.min(
+                space.data.usage.bytes,
+                space.data.usage.limit_bytes || 1,
+              )}
+            />
+          </div>
         )}
       </header>
       <ErrorNotice error={space.error} />
       <div
-        className="space-tabs"
+        className="moe-tabs__list"
         role="tablist"
         aria-label={t("Space contents")}
         onKeyDown={(event) => {
@@ -77,6 +99,7 @@ export function Space() {
         }}
       >
         <button
+          className="moe-tabs__tab"
           role="tab"
           id="space-files-tab"
           tabIndex={tab === "files" ? 0 : -1}
@@ -87,6 +110,7 @@ export function Space() {
           {t("Files")}
         </button>
         <button
+          className="moe-tabs__tab"
           role="tab"
           id="space-versions-tab"
           tabIndex={tab === "versions" ? 0 : -1}
@@ -99,6 +123,7 @@ export function Space() {
       </div>
       {tab === "files" ? (
         <div
+          className="moe-tabs__panel"
           role="tabpanel"
           id="space-files-panel"
           aria-labelledby="space-files-tab"
@@ -107,6 +132,7 @@ export function Space() {
         </div>
       ) : (
         <div
+          className="moe-tabs__panel"
           role="tabpanel"
           id="space-versions-panel"
           aria-labelledby="space-versions-tab"
@@ -179,43 +205,42 @@ function Files() {
             if (selected.length) upload.mutate(selected);
           }}
         />
-        <button
-          className="primary"
+        <Button
+          variant="primary"
           onClick={() => picker.current?.click()}
           disabled={upload.isPending}
         >
-          <Upload size={17} />
+          <Upload size={16} />
           {t(upload.isPending ? "Uploading…" : "Upload files")}
-        </button>
-        <button
-          className="icon"
-          aria-label={t("Refresh files")}
+        </Button>
+        <IconButton
+          label={t("Refresh files")}
           onClick={() => void files.refetch()}
           disabled={files.isFetching}
         >
-          <RefreshCw size={17} />
-        </button>
+          <RefreshCw size={16} />
+        </IconButton>
       </div>
       {upload.isPending && (
-        <p role="status" className="hint">
+        <p role="status" className="quiet">
           {t("Uploading {{name}}…", { name: uploadingName })}
         </p>
       )}
       <ErrorNotice error={files.error ?? upload.error ?? remove.error} />
       {files.isPending ? (
-        <Empty title={t("Loading…")} />
+        <Loading label={t("Loading…")} />
       ) : data.length ? (
-        <section className="panel space-list" aria-label={t("Files")}>
+        <section className="space-list" aria-label={t("Files")}>
           {data.map((file) => (
             <div className="space-row" key={file.id}>
               <FileText
-                size={20}
+                size={18}
                 className="space-file-icon"
                 aria-hidden="true"
               />
               <div className="space-item">
                 <strong>{file.filename}</strong>
-                <span>
+                <span className="mono">
                   {formattedBytes(file.bytes)}
                   <span aria-hidden="true"> · </span>
                   {formattedDate(file.created_at)}
@@ -223,23 +248,24 @@ function Files() {
               </div>
               <div className="space-actions">
                 <a
-                  className="icon button"
+                  className="moe-button"
+                  data-variant="ghost"
+                  data-icon-only
                   href={`/v1/space/files/${encodeURIComponent(file.id)}/content`}
                   download
                   aria-label={t("Download {{name}}", { name: file.filename })}
                 >
-                  <Download size={18} />
+                  <Download size={16} />
                 </a>
-                <button
-                  className="icon"
-                  aria-label={t("Rename {{name}}", { name: file.filename })}
+                <IconButton
+                  label={t("Rename {{name}}", { name: file.filename })}
                   onClick={() => setEditing(file)}
                 >
-                  <Pencil size={17} />
-                </button>
-                <button
-                  className="icon danger"
-                  aria-label={t("Delete {{name}}", { name: file.filename })}
+                  <Pencil size={16} />
+                </IconButton>
+                <IconButton
+                  className="danger"
+                  label={t("Delete {{name}}", { name: file.filename })}
                   disabled={remove.isPending}
                   onClick={() => {
                     if (
@@ -252,8 +278,8 @@ function Files() {
                       remove.mutate(file.id);
                   }}
                 >
-                  <Trash2 size={17} />
-                </button>
+                  <Trash2 size={16} />
+                </IconButton>
               </div>
             </div>
           ))}
@@ -262,13 +288,14 @@ function Files() {
         !files.error && <Empty title={t("No files")} />
       )}
       {files.hasNextPage && (
-        <button
+        <Button
+          variant="ghost"
           className="space-more"
           disabled={files.isFetchingNextPage}
           onClick={() => void files.fetchNextPage()}
         >
           {t(files.isFetchingNextPage ? "Loading…" : "Load more")}
-        </button>
+        </Button>
       )}
       {editing && (
         <NameEditor
@@ -302,50 +329,45 @@ function WorkspaceVersions() {
   return (
     <>
       <div className="space-toolbar">
-        <p className="hint">
-          {t("Saved by your agents. Versions are read-only.")}
-        </p>
-        <button
-          className="icon"
-          aria-label={t("Refresh workspace versions")}
+        <IconButton
+          label={t("Refresh workspace versions")}
           onClick={() => void versions.refetch()}
           disabled={versions.isFetching}
         >
-          <RefreshCw size={17} />
-        </button>
+          <RefreshCw size={16} />
+        </IconButton>
       </div>
       <ErrorNotice error={versions.error} />
       {versions.isPending ? (
-        <Empty title={t("Loading…")} />
+        <Loading label={t("Loading…")} />
       ) : data.length ? (
-        <section
-          className="panel space-list"
-          aria-label={t("Workspace versions")}
-        >
+        <section className="space-list" aria-label={t("Workspace versions")}>
           {data.map((version) => (
             <div className="space-row" key={version.id}>
-              <FileText
-                size={20}
+              <Archive
+                size={18}
                 className="space-file-icon"
                 aria-hidden="true"
               />
               <div className="space-item">
                 <strong>{version.name || version.id}</strong>
-                <span>
+                <span className="mono">
                   {formattedBytes(version.archive_bytes)}
                   <span aria-hidden="true"> · </span>
                   {formattedDate(version.created_at_ms)}
                 </span>
               </div>
               <a
-                className="icon button"
+                className="moe-button"
+                data-variant="ghost"
+                data-icon-only
                 href={`/v1/space/workspace-versions/${encodeURIComponent(version.id)}/content`}
                 download
                 aria-label={t("Download {{name}}", {
                   name: version.name || version.id,
                 })}
               >
-                <Download size={18} />
+                <Download size={16} />
               </a>
             </div>
           ))}
@@ -354,13 +376,14 @@ function WorkspaceVersions() {
         !versions.error && <Empty title={t("No workspace versions")} />
       )}
       {versions.hasNextPage && (
-        <button
+        <Button
+          variant="ghost"
           className="space-more"
           disabled={versions.isFetchingNextPage}
           onClick={() => void versions.fetchNextPage()}
         >
           {t(versions.isFetchingNextPage ? "Loading…" : "Load more")}
-        </button>
+        </Button>
       )}
     </>
   );
@@ -399,24 +422,27 @@ function NameEditor({
           save.mutate();
         }}
       >
-        <label>
-          {t("Name")}
-          <input
+        <Field label={t("Name")}>
+          <Input
             required
             maxLength={field === "filename" ? 255 : 100}
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete="off"
           />
-        </label>
+        </Field>
         <ErrorNotice error={save.error} />
         <footer>
-          <button type="button" onClick={close}>
+          <Button type="button" onClick={close}>
             {t("Cancel")}
-          </button>
-          <button className="primary" disabled={!name.trim() || save.isPending}>
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={!name.trim() || save.isPending}
+          >
             {t(save.isPending ? "Saving…" : "Save")}
-          </button>
+          </Button>
         </footer>
       </form>
     </Modal>

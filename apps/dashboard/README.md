@@ -97,11 +97,13 @@ changes in System mode, and updates browser chrome. It needs no inline-script CS
 exception. Secrets and conversation data are never stored there.
 
 The shell exposes a skip link and landmark navigation. All interactive controls
-have at least 44px height; icon controls have 44px width. Input typography stays
-16px to prevent involuntary iOS zoom. The 320px layout keeps navigation,
+have at least 44px height; icon controls have 44px width. The 320px layout keeps navigation,
 preferences, sign-out, agent/skill forms, streaming conversation, API/provider
-keys, diagnostics, and billing reachable. Theme palettes use semantic tokens and
-higher-contrast secondary text. Native modal focus isolation, Escape, trigger
+keys, diagnostics, and billing reachable. Colors, type and controls come from a
+pinned moeSegFault Style release (`src/vendor/`); host layout, signature details
+and copy rules are recorded in
+[`docs/dashboard-visual-design.md`](../../docs/dashboard-visual-design.md).
+Input text is 16px on touch devices to prevent involuntary iOS zoom. Native modal focus isolation, Escape, trigger
 restoration, reduced-motion handling and an error boundary cover keyboard and
 load-failure paths.
 

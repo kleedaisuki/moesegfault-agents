@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bot,
   BookOpen,
-  ChevronRight,
   KeyRound,
   Layers3,
   FolderOpen,
@@ -20,7 +19,7 @@ import {
   setCsrfToken,
   type Account,
 } from "./api";
-import { ErrorNotice, Empty } from "./ui";
+import { ErrorNotice, IconButton, Loading } from "./ui";
 import { Brand, PublicEntry } from "./PublicEntry";
 const Agents = lazy(() =>
   import("./Agents").then((module) => ({ default: module.Agents })),
@@ -115,6 +114,14 @@ export function App() {
       nextPage === "agents" ? "/" : `/#${nextPage}`,
     );
   }
+  const pages = [
+    ["agents", Bot, "Agents"],
+    ["space", FolderOpen, "Space"],
+    ["skills", BookOpen, "Skills"],
+    ["access", KeyRound, "Access"],
+    ["usage", Layers3, "Usage & plan"],
+  ] as const;
+  const loading = <Loading label={t("Loading…")} />;
   return (
     <div className="shell">
       <a className="skip-link" href="#main-content">
@@ -122,76 +129,46 @@ export function App() {
       </a>
       <aside className="sidebar">
         <Brand />
-        <nav aria-label={t("Main navigation")}>
-          {(
-            [
-              ["agents", Bot, "Agents"],
-              ["space", FolderOpen, "Space"],
-              ["skills", BookOpen, "Skills"],
-              ["access", KeyRound, "Access"],
-              ["usage", Layers3, "Usage & plan"],
-            ] as const
-          ).map(([id, Icon, label]) => (
+        <nav className="rail-nav" aria-label={t("Main navigation")}>
+          {pages.map(([id, Icon, label]) => (
             <button
               key={id}
-              className={page === id ? "nav-item active" : "nav-item"}
+              className="nav-item"
+              aria-current={page === id ? "page" : undefined}
               onClick={() => navigate(id)}
             >
-              <Icon size={19} />
-              {t(label)}
-              {page === id && <ChevronRight size={15} />}
+              <Icon size={17} aria-hidden="true" />
+              <span>{t(label)}</span>
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <Preferences />
-          <div className="account">
-            <span className="avatar">m</span>
-            <div>
-              <strong>{account.data?.name ?? t("moeSegFault account")}</strong>
-              <small>{t(account.data?.plan ?? "Account")}</small>
-            </div>
-            {account.data && (
-              <button
-                className="icon"
-                aria-label={t("Sign out")}
-                onClick={() => logout.mutate()}
-              >
-                <LogOut size={16} />
-              </button>
-            )}
-          </div>
+        <Preferences />
+        <div className="account">
+          <span className="moe-avatar" aria-hidden="true">
+            {(account.data?.name ?? "m").slice(0, 1)}
+          </span>
+          <span className="account-who">
+            <strong>{account.data?.name ?? t("moeSegFault account")}</strong>
+            <small className="mono">{t(account.data?.plan ?? "Account")}</small>
+          </span>
+          {account.data && (
+            <IconButton label={t("Sign out")} onClick={() => logout.mutate()}>
+              <LogOut size={16} />
+            </IconButton>
+          )}
         </div>
       </aside>
       <main id="main-content" tabIndex={-1}>
-        <>
-          {page === "agents" && (
-            <Suspense fallback={<Empty title={t("Loading…")} />}>
-              <Agents />
-            </Suspense>
-          )}
-          {page === "skills" && (
-            <Suspense fallback={<Empty title={t("Loading…")} />}>
-              <Skills />
-            </Suspense>
-          )}
-          {page === "space" && (
-            <Suspense fallback={<Empty title={t("Loading…")} />}>
-              <Space />
-            </Suspense>
-          )}
-          {page === "access" && (
-            <Suspense fallback={<Empty title={t("Loading…")} />}>
-              <Access />
-            </Suspense>
-          )}
-          {page === "usage" && (
-            <Suspense fallback={<Empty title={t("Loading…")} />}>
-              <UsagePage account={account.data!} />
-            </Suspense>
-          )}
-        </>
-        <ErrorNotice error={logout.error} />
+        <div className="page" key={page}>
+          <Suspense fallback={loading}>
+            {page === "agents" && <Agents />}
+            {page === "skills" && <Skills />}
+            {page === "space" && <Space />}
+            {page === "access" && <Access />}
+            {page === "usage" && <UsagePage account={account.data!} />}
+          </Suspense>
+          <ErrorNotice error={logout.error} />
+        </div>
       </main>
     </div>
   );

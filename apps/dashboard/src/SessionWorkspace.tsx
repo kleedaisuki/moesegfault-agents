@@ -8,7 +8,7 @@ import {
 import { History, Save } from "lucide-react";
 import { ApiError, formattedDate, json, request, type Session } from "./api";
 import { formattedBytes, spacePage, type WorkspaceVersion } from "./space-api";
-import { Empty, ErrorNotice, Modal } from "./ui";
+import { Button, ErrorNotice, Field, Input, Loading, Modal } from "./ui";
 
 type WorkspaceOperation = {
   action: "commit" | "restore";
@@ -34,8 +34,8 @@ export function SessionWorkspace({ session }: { session: Session }) {
   return (
     <details className="workspace-controls">
       <summary>{t("Workspace")}</summary>
-      <div>
-        <button
+      <div className="workspace-actions">
+        <Button
           disabled={
             !available || (!!operation && operation.action !== "commit")
           }
@@ -43,8 +43,8 @@ export function SessionWorkspace({ session }: { session: Session }) {
         >
           <Save size={16} />
           {t("Persist workspace")}
-        </button>
-        <button
+        </Button>
+        <Button
           disabled={
             !available || (!!operation && operation.action !== "restore")
           }
@@ -52,7 +52,7 @@ export function SessionWorkspace({ session }: { session: Session }) {
         >
           <History size={16} />
           {t("Restore workspace")}
-        </button>
+        </Button>
       </div>
       {action && (
         <WorkspaceAction
@@ -139,7 +139,7 @@ function WorkspaceAction({
         }}
       >
         {operation && (
-          <div className="notice">
+          <div className="moe-notice" data-tone="warning">
             <p>
               {t(
                 "Keep this operation ID. Checking again will not repeat a completed workspace action.",
@@ -149,31 +149,33 @@ function WorkspaceAction({
           </div>
         )}
         {action === "commit" ? (
-          <label>
-            {t("Version name (optional)")}
-            <input
+          <Field label={t("Version name (optional)")}>
+            <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={100}
               autoComplete="off"
               disabled={!!operation}
             />
-          </label>
+          </Field>
         ) : (
           <>
-            <p className="hint">
+            <p className="quiet">
               {t("Your current workspace is saved before restoring.")}
             </p>
             {versions.isPending ? (
-              <Empty title={t("Loading…")} />
+              <Loading label={t("Loading…")} />
             ) : !data.length && !versions.error ? (
-              <Empty title={t("No workspace versions")} />
+              <p className="quiet">{t("No workspace versions")}</p>
             ) : (
               <fieldset className="workspace-choice">
-                <legend className="sr-only">{t("Workspace versions")}</legend>
+                <legend className="moe-visually-hidden">
+                  {t("Workspace versions")}
+                </legend>
                 {data.map((version) => (
                   <label key={version.id} className="workspace-option">
                     <input
+                      className="moe-choice__input"
                       type="radio"
                       name="version"
                       value={version.id}
@@ -184,7 +186,7 @@ function WorkspaceAction({
                     />
                     <span>
                       <strong>{version.name || version.id}</strong>
-                      <small>
+                      <small className="mono">
                         {formattedDate(version.created_at_ms)} ·{" "}
                         {formattedBytes(version.archive_bytes)}
                       </small>
@@ -194,24 +196,26 @@ function WorkspaceAction({
               </fieldset>
             )}
             {versions.hasNextPage && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 className="space-more"
                 disabled={versions.isFetchingNextPage}
                 onClick={() => void versions.fetchNextPage()}
               >
                 {t(versions.isFetchingNextPage ? "Loading…" : "Load more")}
-              </button>
+              </Button>
             )}
           </>
         )}
         <ErrorNotice error={save.error ?? versions.error} />
         <footer>
-          <button type="button" onClick={close}>
+          <Button type="button" onClick={close}>
             {t("Cancel")}
-          </button>
-          <button
-            className="primary"
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
             disabled={save.isPending || (action === "restore" && !versionId)}
           >
             {t(
@@ -223,7 +227,7 @@ function WorkspaceAction({
                     ? "Persist workspace"
                     : "Restore workspace",
             )}
-          </button>
+          </Button>
         </footer>
       </form>
     </Modal>

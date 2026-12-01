@@ -9,7 +9,7 @@ import {
   type SearchService,
   type ToolServices,
 } from "./api";
-import { ErrorNotice } from "./ui";
+import { ErrorNotice, Field, Input, Select, Textarea } from "./ui";
 
 export function ToolServicesEditor({
   value,
@@ -66,17 +66,16 @@ export function ToolServicesEditor({
   }
   return (
     <details
-      className="model-limits"
+      className="disclosure"
       onToggle={(event) => {
         setOpened(event.currentTarget.open);
       }}
     >
       <summary>{t("Tool services")}</summary>
-      <fieldset className="skill-selection">
-        <legend>{t("Code Interpreter")}</legend>
-        <label>
-          {t("Code service")}
-          <select
+      <fieldset className="service">
+        <legend className="moe-field__label">{t("Code Interpreter")}</legend>
+        <Field label={t("Code service")}>
+          <Select
             value={code ? (code.provider ?? "platform") : ""}
             onChange={(event) =>
               updateCode(
@@ -97,12 +96,11 @@ export function ToolServicesEditor({
                   {t("Unavailable saved service")}
                 </option>
               )}
-          </select>
-        </label>
+          </Select>
+        </Field>
         {code?.provider === "workspace_daemon" && (
-          <label>
-            {t("Executor API key")}
-            <select
+          <Field label={t("Executor API key")}>
+            <Select
               required
               value={code.credential_id ?? ""}
               onChange={(event) =>
@@ -110,15 +108,14 @@ export function ToolServicesEditor({
               }
             >
               {keyOptions(code.credential_id)}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
       </fieldset>
-      <fieldset className="skill-selection">
-        <legend>{t("Image generation")}</legend>
-        <label>
-          {t("Image service")}
-          <select
+      <fieldset className="service">
+        <legend className="moe-field__label">{t("Image generation")}</legend>
+        <Field label={t("Image service")}>
+          <Select
             value={image ? (image.provider ?? "platform") : ""}
             onChange={(event) => {
               setAssetHosts("");
@@ -137,12 +134,11 @@ export function ToolServicesEditor({
             <option value="openrouter_images">
               {t("OpenRouter Images · your key")}
             </option>
-          </select>
-        </label>
+          </Select>
+        </Field>
         {image && image.provider && image.provider !== "platform" && (
-          <label>
-            {t("Image API key")}
-            <select
+          <Field label={t("Image API key")}>
+            <Select
               required
               value={image.credential_id ?? ""}
               onChange={(event) =>
@@ -150,13 +146,12 @@ export function ToolServicesEditor({
               }
             >
               {keyOptions(image.credential_id)}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
         {image && (
-          <label>
-            {t("Image model (optional)")}
-            <input
+          <Field label={t("Image model (optional)")}>
+            <Input
               maxLength={256}
               value={image.model ?? ""}
               placeholder={t("Service default")}
@@ -169,14 +164,13 @@ export function ToolServicesEditor({
                 );
               }}
             />
-          </label>
+          </Field>
         )}
         {image && image.provider && image.provider !== "platform" && (
-          <details>
+          <details className="disclosure">
             <summary>{t("Image asset hosts")}</summary>
-            <label>
-              {t("Allowed asset hosts")}
-              <textarea
+            <Field label={t("Allowed asset hosts")}>
+              <Textarea
                 rows={2}
                 value={assetHosts}
                 onChange={(event) => {
@@ -189,8 +183,8 @@ export function ToolServicesEditor({
                 }}
                 placeholder="cdn.example.com"
               />
-            </label>
-            <p className="hint">
+            </Field>
+            <p className="moe-field__hint">
               {t(
                 "Only needed for URL image results. One hostname per line, no URLs.",
               )}
@@ -198,11 +192,10 @@ export function ToolServicesEditor({
           </details>
         )}
       </fieldset>
-      <fieldset className="skill-selection">
-        <legend>{t("Web search")}</legend>
-        <label>
-          {t("Search service")}
-          <select
+      <fieldset className="service">
+        <legend className="moe-field__label">{t("Web search")}</legend>
+        <Field label={t("Search service")}>
+          <Select
             value={search ? (search.provider ?? "openai_responses") : ""}
             onChange={(event) => {
               const {
@@ -231,12 +224,11 @@ export function ToolServicesEditor({
             <option value="openai_responses">
               {t("Responses search · your key")}
             </option>
-          </select>
-        </label>
+          </Select>
+        </Field>
         {search && search.provider !== "platform_deepseek" && (
-          <label>
-            {t("Search API key")}
-            <select
+          <Field label={t("Search API key")}>
+            <Select
               required
               value={search.credential_id ?? ""}
               onChange={(event) =>
@@ -244,15 +236,14 @@ export function ToolServicesEditor({
               }
             >
               {keyOptions(search.credential_id)}
-            </select>
-          </label>
+            </Select>
+          </Field>
         )}
         {search &&
           (search.provider ?? "openai_responses") === "openai_responses" && (
             <>
-              <label>
-                {t("Search model")}
-                <input
+              <Field label={t("Search model")}>
+                <Input
                   required
                   maxLength={256}
                   value={search.model ?? ""}
@@ -260,13 +251,12 @@ export function ToolServicesEditor({
                     updateSearch({ ...search, model: event.target.value })
                   }
                 />
-              </label>
-              <details>
+              </Field>
+              <details className="disclosure">
                 <summary>{t("Search limits")}</summary>
                 <div className="form-row">
-                  <label>
-                    {t("Search output tokens")}
-                    <input
+                  <Field label={t("Search output tokens")}>
+                    <Input
                       required
                       type="number"
                       min={64}
@@ -280,10 +270,9 @@ export function ToolServicesEditor({
                         })
                       }
                     />
-                  </label>
-                  <label>
-                    {t("Search tool calls")}
-                    <input
+                  </Field>
+                  <Field label={t("Search tool calls")}>
+                    <Input
                       required
                       type="number"
                       min={1}
@@ -297,7 +286,7 @@ export function ToolServicesEditor({
                         })
                       }
                     />
-                  </label>
+                  </Field>
                 </div>
               </details>
             </>
