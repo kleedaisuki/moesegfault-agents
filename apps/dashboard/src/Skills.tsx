@@ -1,9 +1,19 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { BookOpen, Plus, Pencil, Trash2 } from "lucide-react";
 import { request, json, type Skill } from "./api";
-import { ErrorNotice, Empty, Modal } from "./ui";
+import {
+  Button,
+  Empty,
+  ErrorNotice,
+  Field,
+  IconButton,
+  Input,
+  Loading,
+  Modal,
+  Textarea,
+} from "./ui";
 export function Skills() {
   const { t } = useTranslation();
   const cache = useQueryClient();
@@ -20,25 +30,33 @@ export function Skills() {
   });
   return (
     <>
-      <header className="page-header">
-        <h1>{t("Skills")}</h1>
-        <button className="primary" onClick={() => setEditing("new")}>
-          <Plus size={17} />
+      <header className="page-head">
+        <h1>
+          {t("Skills")}
+          <span className="tally">{skills.data?.data.length ?? "—"}</span>
+        </h1>
+        <Button variant="primary" onClick={() => setEditing("new")}>
+          <Plus size={16} />
           {t("New skill")}
-        </button>
+        </Button>
       </header>
       <ErrorNotice error={skills.error ?? remove.error} />
       {skills.isPending ? (
-        <Empty title={t("Loading…")} />
+        <Loading label={t("Loading…")} />
       ) : skills.data?.data.length ? (
-        <section className="panel">
+        <ul className="rows">
           {skills.data.data.map((skill) => (
-            <div className="list-row skill-row" key={skill.name}>
-              <strong>{skill.name}</strong>
-              <div>
-                <button
-                  className="icon"
-                  aria-label={t(
+            <li className="row" key={skill.name}>
+              <BookOpen size={16} aria-hidden="true" className="row-icon" />
+              <strong className="mono">{skill.name}</strong>
+              {skill.source === "deployment" && (
+                <span className="moe-badge" data-tone="neutral">
+                  {t("Built-in")}
+                </span>
+              )}
+              <div className="row-actions">
+                <IconButton
+                  label={t(
                     skill.source === "deployment"
                       ? "Customize {{name}}"
                       : "Edit {{name}}",
@@ -46,11 +64,11 @@ export function Skills() {
                   )}
                   onClick={() => setEditing(skill)}
                 >
-                  <Pencil size={17} />
-                </button>
-                <button
-                  className="icon danger"
-                  aria-label={t("Delete {{name}}", { name: skill.name })}
+                  <Pencil size={16} />
+                </IconButton>
+                <IconButton
+                  className="danger"
+                  label={t("Delete {{name}}", { name: skill.name })}
                   disabled={remove.isPending || skill.source === "deployment"}
                   onClick={() => {
                     if (
@@ -64,15 +82,15 @@ export function Skills() {
                       remove.mutate(skill.name);
                   }}
                 >
-                  <Trash2 size={17} />
-                </button>
+                  <Trash2 size={16} />
+                </IconButton>
               </div>
-            </div>
+            </li>
           ))}
-        </section>
+        </ul>
       ) : (
         !skills.error && <Empty title={t("No skills")} />
-      )}{" "}
+      )}
       {editing && (
         <SkillEditor
           skill={editing === "new" ? undefined : editing}
@@ -125,9 +143,9 @@ function SkillEditor({ skill, close }: { skill?: Skill; close: () => void }) {
           save.mutate();
         }}
       >
-        <label>
-          {t("Name")}
-          <input
+        <Field label={t("Name")}>
+          <Input
+            className="mono"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -136,25 +154,25 @@ function SkillEditor({ skill, close }: { skill?: Skill; close: () => void }) {
             pattern="[a-z0-9_-]+"
             autoComplete="off"
           />
-        </label>
-        <label>
-          {t("Instructions")}
-          <textarea
+        </Field>
+        <Field label={t("Instructions")}>
+          <Textarea
+            className="mono"
             required
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             rows={10}
             maxLength={49152}
           />
-        </label>
+        </Field>
         <ErrorNotice error={save.error} />
         <footer>
-          <button type="button" onClick={close}>
+          <Button type="button" onClick={close}>
             {t("Cancel")}
-          </button>
-          <button className="primary" disabled={save.isPending}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={save.isPending}>
             {t(save.isPending ? "Saving…" : "Save skill")}
-          </button>
+          </Button>
         </footer>
       </form>
     </Modal>

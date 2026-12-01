@@ -12,7 +12,7 @@ import {
   uploadSpaceFile,
   type SpaceFile,
 } from "./space-api";
-import { Empty, ErrorNotice, Modal } from "./ui";
+import { Button, Empty, ErrorNotice, Loading, Modal } from "./ui";
 
 export type Attachment = Pick<SpaceFile, "id" | "filename" | "content_type">;
 
@@ -67,24 +67,25 @@ export function Attachments({
             if (file) upload.mutate(file);
           }}
         />
-        <button
+        <Button
           type="button"
           onClick={() => picker.current?.click()}
           disabled={upload.isPending}
         >
-          <Upload size={17} />
+          <Upload size={16} />
           {t(upload.isPending ? "Uploading…" : "Upload file")}
-        </button>
+        </Button>
       </div>
       <ErrorNotice error={files.error ?? upload.error} />
       {files.isPending ? (
-        <Empty title={t("Loading…")} />
+        <Loading label={t("Loading…")} />
       ) : data.length ? (
         <fieldset className="workspace-choice">
-          <legend className="sr-only">{t("Files")}</legend>
+          <legend className="moe-visually-hidden">{t("Files")}</legend>
           {data.map((file) => (
             <label className="workspace-option" key={file.id}>
               <input
+                className="moe-choice__input"
                 type="checkbox"
                 checked={chosen.some((value) => value.id === file.id)}
                 onChange={(event) =>
@@ -104,7 +105,7 @@ export function Attachments({
               />
               <span>
                 <strong>{file.filename}</strong>
-                <small>{formattedBytes(file.bytes)}</small>
+                <small className="mono">{formattedBytes(file.bytes)}</small>
               </span>
             </label>
           ))}
@@ -113,21 +114,22 @@ export function Attachments({
         !files.error && <Empty title={t("No files")} />
       )}
       {files.hasNextPage && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           className="space-more"
           disabled={files.isFetchingNextPage}
           onClick={() => void files.fetchNextPage()}
         >
           {t(files.isFetchingNextPage ? "Loading…" : "Load more")}
-        </button>
+        </Button>
       )}
       <footer>
-        <button type="button" onClick={close}>
+        <Button type="button" onClick={close}>
           {t("Cancel")}
-        </button>
-        <button
-          className="primary"
+        </Button>
+        <Button
+          variant="primary"
           type="button"
           disabled={upload.isPending}
           onClick={() => {
@@ -136,7 +138,7 @@ export function Attachments({
           }}
         >
           {t("Attach selected")}
-        </button>
+        </Button>
       </footer>
     </Modal>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Select } from "./ui";
 export type Theme = "system" | "light" | "dark";
 export function setTheme(theme: Theme) {
   const root = document.documentElement;
@@ -10,6 +11,7 @@ export function setTheme(theme: Theme) {
         ? "dark"
         : "light"
       : theme;
+  root.dataset.moeTheme = root.dataset.theme;
   root.style.colorScheme = root.dataset.theme;
   try {
     localStorage.setItem("magents.theme", theme);
@@ -20,7 +22,7 @@ export function setTheme(theme: Theme) {
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute(
       "content",
-      root.dataset.theme === "dark" ? "#151c18" : "#f8f9f6",
+      root.dataset.theme === "dark" ? "#160b0c" : "#fffdf9",
     );
 }
 export function Preferences() {
@@ -30,7 +32,7 @@ export function Preferences() {
   );
   return (
     <div className="preferences">
-      <select
+      <Select
         aria-label={t("Language")}
         value={i18n.resolvedLanguage}
         onChange={(e) => {
@@ -45,8 +47,8 @@ export function Preferences() {
       >
         <option value="en">English</option>
         <option value="zh-CN">简体中文</option>
-      </select>
-      <select
+      </Select>
+      <Select
         aria-label={t("Appearance")}
         value={theme}
         onChange={(e) => {
@@ -58,7 +60,7 @@ export function Preferences() {
         <option value="system">{t("System")}</option>
         <option value="light">{t("Light")}</option>
         <option value="dark">{t("Dark")}</option>
-      </select>
+      </Select>
     </div>
   );
 }

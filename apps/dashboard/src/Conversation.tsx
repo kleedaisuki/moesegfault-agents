@@ -1,10 +1,26 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, X, Send, Paperclip, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Plus,
+  X,
+  Send,
+  Paperclip,
+  RefreshCw,
+} from "lucide-react";
 import { request, json, type Agent, type Session } from "./api";
 import { sessionPollInterval } from "./polling";
-import { ErrorNotice, Empty } from "./ui";
+import {
+  Button,
+  Empty,
+  ErrorNotice,
+  IconButton,
+  Input,
+  Sigil,
+  Textarea,
+} from "./ui";
 import { SessionWorkspace } from "./SessionWorkspace";
 import {
   sessionView,
@@ -14,7 +30,7 @@ import {
 import { Attachments, type Attachment } from "./Attachments";
 import { streamResponse } from "./responses-stream";
 import { MessageContent } from "./MessageContent";
-import { JournalMessages } from "./JournalMessages";
+import { Bubble, JournalMessages } from "./JournalMessages";
 export function Conversation({
   agent,
   back,
@@ -183,57 +199,28 @@ export function Conversation({
       sessions.refetch();
     },
   });
+  const status = session.data?.status ?? "Connecting";
   return (
     <>
-      <button className="back" onClick={back}>
-        {t("← All agents")}
-      </button>
-      <header className="page-header">
+      <Button variant="ghost" className="back" onClick={back}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t("All agents")}
+      </Button>
+      <header className="page-head agent-head">
+        <Sigil seed={agent.id} size={48} />
         <div>
-          <div className="eyebrow">{agent.model.model}</div>
           <h1>{agent.name}</h1>
-          <p className="mono">{agent.id}</p>
+          <p className="mono">
+            {agent.model.model}
+            <span aria-hidden="true"> · </span>
+            {agent.id}
+          </p>
         </div>
-        <button onClick={() => create.mutate()} disabled={create.isPending}>
+        <Button onClick={() => create.mutate()} disabled={create.isPending}>
           <Plus size={16} />
           {t("New session")}
-        </button>
+        </Button>
       </header>
-      <form
-        className="resume"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSessionId(resumeId.trim());
-        }}
-      >
-        <input
-          aria-label={t("Session ID")}
-          placeholder={t("Resume by session ID")}
-          value={resumeId}
-          onChange={(e) => setResumeId(e.target.value)}
-        />
-        <button disabled={!resumeId.trim()}>{t("Open")}</button>
-      </form>
-      {!!sessions.data?.data.length && (
-        <div className="session-list" aria-label={t("Sessions")}>
-          {sessions.data.data.map((item) => (
-            <button
-              className={item.id === sessionId ? "selected" : ""}
-              key={item.id}
-              onClick={() => setSessionId(item.id)}
-            >
-              <span className="mono">{item.id.slice(0, 8)}</span>
-              <small>
-                {t(
-                  item.id === sessionId
-                    ? (session.data?.status ?? item.status ?? "Connecting")
-                    : (item.status ?? "Connecting"),
-                )}
-              </small>
-            </button>
-          ))}
-        </div>
-      )}
       <ErrorNotice
         error={
           create.error ??
@@ -250,39 +237,81 @@ export function Conversation({
           session.data?.last_error
         }
       />
-      {!sessionId ? (
-        <Empty title={t("No session selected")}>
-          <button
-            className="primary"
-            onClick={() => create.mutate()}
-            disabled={create.isPending}
+      <div className="convo-layout">
+        <aside className="sessions">
+          <form
+            className="resume"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSessionId(resumeId.trim());
+            }}
           >
-            {t("Start a session")}
-          </button>
-        </Empty>
-      ) : (
-        <section className="conversation">
-          <header>
-            <div>
-              <span className="status-dot" />
-              {t(session.data?.status ?? "Connecting")}
-              <small className="mono">{sessionId}</small>
+            <Input
+              className="mono"
+              aria-label={t("Session ID")}
+              placeholder={t("Resume by session ID")}
+              value={resumeId}
+              onChange={(e) => setResumeId(e.target.value)}
+            />
+            <IconButton
+              type="submit"
+              variant="secondary"
+              label={t("Open")}
+              disabled={!resumeId.trim()}
+            >
+              <ArrowRight size={16} />
+            </IconButton>
+          </form>
+          {!!sessions.data?.data.length && (
+            <div className="session-list" aria-label={t("Sessions")}>
+              {sessions.data.data.map((item) => {
+                const itemStatus =
+                  item.id === sessionId
+                    ? (session.data?.status ?? item.status ?? "Connecting")
+                    : (item.status ?? "Connecting");
+                return (
+                  <button
+                    aria-current={item.id === sessionId || undefined}
+                    key={item.id}
+                    onClick={() => setSessionId(item.id)}
+                  >
+                    <span className="session-dot" data-status={itemStatus} />
+                    <span className="mono">{item.id.slice(0, 8)}</span>
+                    <small>{t(itemStatus)}</small>
+                  </button>
+                );
+              })}
             </div>
-            <div className="conversation-actions">
-              <button
-                className="icon"
-                aria-label={t("Refresh conversation")}
+          )}
+        </aside>
+        {!sessionId ? (
+          <Empty title={t("No session selected")}>
+            <Button
+              variant="primary"
+              onClick={() => create.mutate()}
+              disabled={create.isPending}
+            >
+              {t("Start a session")}
+            </Button>
+          </Empty>
+        ) : (
+          <section className="conversation">
+            <header className="conversation-bar">
+              <span className="session-dot" data-status={status} />
+              <span className="conversation-status">{t(status)}</span>
+              <span className="mono conversation-id">{sessionId}</span>
+              <IconButton
+                label={t("Refresh conversation")}
                 disabled={session.isFetching || journal.isFetching}
                 onClick={() => {
                   void session.refetch();
                   void journal.refetch();
                 }}
               >
-                <RefreshCw size={17} />
-              </button>
-              <button
-                className="icon"
-                aria-label={t("Close session")}
+                <RefreshCw size={16} />
+              </IconButton>
+              <IconButton
+                label={t("Close session")}
                 disabled={end.isPending}
                 onClick={() => {
                   if (
@@ -293,170 +322,177 @@ export function Conversation({
                     end.mutate();
                 }}
               >
-                <X size={18} />
-              </button>
-            </div>
-          </header>
-          {agent.workspace && session.data && (
-            <SessionWorkspace key={sessionId} session={session.data} />
-          )}
-          <div className="messages" aria-live="polite">
-            {awaitingTools && (
-              <div className="notice">
-                <strong>{t("Waiting for local tools")}</strong>
-                <p>
-                  {t(
-                    "Return these function results from the client that started this response.",
-                  )}
-                </p>
-                <ul>
-                  {session.data?.pending_local_calls?.map((call) => (
-                    <li key={call.call_id}>
-                      <code>{call.name}</code>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <X size={16} />
+              </IconButton>
+            </header>
+            {agent.workspace && session.data && (
+              <SessionWorkspace key={sessionId} session={session.data} />
             )}
-            {journal.data?.has_older && (
-              <button
-                className="history-more"
-                disabled={journal.loadingOlder}
-                onClick={() => journal.loadOlder()}
-              >
-                {t(journal.loadingOlder ? "Loading…" : "Load earlier messages")}
-              </button>
-            )}
-            {session.data?.status === "closed" && (
-              <div className="notice">
-                {t(
-                  "Session archived. Your pinned instructions and workspace are preserved.",
-                )}{" "}
-                <button
-                  onClick={() => resume.mutate()}
-                  disabled={resume.isPending}
+            <div className="messages" aria-live="polite">
+              {awaitingTools && (
+                <div className="moe-notice" data-tone="warning">
+                  <strong className="moe-notice__title">
+                    {t("Waiting for local tools")}
+                  </strong>
+                  <p>
+                    {t(
+                      "Return these function results from the client that started this response.",
+                    )}
+                  </p>
+                  <ul className="tool-calls">
+                    {session.data?.pending_local_calls?.map((call) => (
+                      <li key={call.call_id}>
+                        <code>{call.name}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {journal.data?.has_older && (
+                <Button
+                  variant="ghost"
+                  className="history-more"
+                  disabled={journal.loadingOlder}
+                  onClick={() => journal.loadOlder()}
                 >
-                  {t("Resume session")}
-                </button>
-              </div>
-            )}
-            {journal.data?.data.length ? (
-              <JournalMessages entries={journal.data.data} />
-            ) : (
-              <p className="hint">
-                {t(
-                  "Send a message to begin. You can add direction while your agent works.",
-                )}
-              </p>
-            )}
-            {streamId === sessionId && (
-              <>
-                {journal.data?.data.find(
-                  (entry) => entry.sequence === run.variables?.historyEnd,
-                )?.message.content !== run.variables?.content && (
-                  <article className="message user">
-                    <span>{t("user")}</span>
-                    <p>{run.variables?.content}</p>
-                  </article>
-                )}
-                <article className="message assistant">
-                  <span>{t("assistant")}</span>
-                  <p>{partial || t("Working…")}</p>
-                </article>
-              </>
-            )}
-            {session.data?.pending_messages?.map((m, i) => (
-              <article className="message user pending" key={`pending-${i}`}>
-                <span>{t("queued")}</span>
-                <MessageContent content={m.content} />
-              </article>
-            ))}
-          </div>
-          <form
-            className="composer"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (awaitingTools || (active && attachments.length)) return;
-              if (active) send.mutate();
-              else
-                run.mutate({
-                  id: sessionId,
-                  content,
-                  files: attachments,
-                  instructions,
-                  previousResponseId: session.data?.latest_response_id,
-                  historyEnd: journal.data?.end ?? 0,
-                });
-            }}
-          >
-            <textarea
-              aria-label={t("Message or steering instruction")}
-              placeholder={t("A task, a question, a new direction…")}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={3}
-              required={!attachments.length}
-              disabled={awaitingTools}
-            />
-            {!!attachments.length && (
-              <div className="attachment-chips">
-                {attachments.map((file) => (
-                  <span key={file.id}>
-                    {file.filename}
-                    <button
-                      type="button"
-                      className="icon"
-                      aria-label={t("Remove {{name}}", { name: file.filename })}
-                      onClick={() =>
-                        setAttachments((previous) =>
-                          previous.filter((value) => value.id !== file.id),
-                        )
-                      }
+                  {t(
+                    journal.loadingOlder ? "Loading…" : "Load earlier messages",
+                  )}
+                </Button>
+              )}
+              {session.data?.status === "closed" && (
+                <div className="moe-notice archived" data-tone="neutral">
+                  <strong className="moe-notice__title">
+                    {t("Session archived")}
+                  </strong>
+                  <Button
+                    onClick={() => resume.mutate()}
+                    disabled={resume.isPending}
+                  >
+                    {t("Resume session")}
+                  </Button>
+                </div>
+              )}
+              {journal.data?.data.length ? (
+                <JournalMessages entries={journal.data.data} />
+              ) : (
+                streamId !== sessionId && <Sigil seed={agent.id} size={72} />
+              )}
+              {streamId === sessionId && (
+                <>
+                  {journal.data?.data.find(
+                    (entry) => entry.sequence === run.variables?.historyEnd,
+                  )?.message.content !== run.variables?.content && (
+                    <Bubble role="user" label={t("user")}>
+                      <p>{run.variables?.content}</p>
+                    </Bubble>
+                  )}
+                  <Bubble role="assistant" label={t("assistant")} streaming>
+                    <p>{partial || t("Working…")}</p>
+                  </Bubble>
+                </>
+              )}
+              {session.data?.pending_messages?.map((m, i) => (
+                <Bubble
+                  role="user"
+                  label={t("queued")}
+                  key={`pending-${i}`}
+                  queued
+                >
+                  <MessageContent content={m.content} />
+                </Bubble>
+              ))}
+            </div>
+            <form
+              className="composer"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (awaitingTools || (active && attachments.length)) return;
+                if (active) send.mutate();
+                else
+                  run.mutate({
+                    id: sessionId,
+                    content,
+                    files: attachments,
+                    instructions,
+                    previousResponseId: session.data?.latest_response_id,
+                    historyEnd: journal.data?.end ?? 0,
+                  });
+              }}
+            >
+              {!!attachments.length && (
+                <div className="attachment-chips">
+                  {attachments.map((file) => (
+                    <span
+                      key={file.id}
+                      className="moe-badge"
+                      data-tone="neutral"
                     >
-                      <X size={15} />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-            <details className="response-instructions">
-              <summary>{t("Response instructions")}</summary>
-              <label className="sr-only" htmlFor="response-instructions">
-                {t("Response instructions")}
-              </label>
+                      <Paperclip size={12} aria-hidden="true" />
+                      <span className="chip-name">{file.filename}</span>
+                      <button
+                        type="button"
+                        className="chip-remove"
+                        aria-label={t("Remove {{name}}", {
+                          name: file.filename,
+                        })}
+                        onClick={() =>
+                          setAttachments((previous) =>
+                            previous.filter((value) => value.id !== file.id),
+                          )
+                        }
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
               <textarea
-                id="response-instructions"
-                value={instructions}
-                onChange={(event) => setInstructions(event.target.value)}
-                rows={3}
-                disabled={active || awaitingTools}
+                className="composer-input"
+                aria-label={t("Message or steering instruction")}
+                placeholder={t("A task, a question, a new direction…")}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={2}
+                required={!attachments.length}
+                disabled={awaitingTools}
               />
-              <p className="hint">
-                {t(
-                  "Kept through compaction for this response. Your agent instructions stay pinned.",
-                )}
-              </p>
-            </details>
-            <footer>
-              <span>
-                {session.data?.context_tokens !== undefined
-                  ? t("contextTokens", { count: session.data.context_tokens })
-                  : t("Instructions pinned · workspace persistent")}
-              </span>
-              <div className="composer-actions">
-                <button
-                  type="button"
-                  className="icon"
-                  aria-label={t("Attach files")}
+              <footer>
+                <IconButton
+                  label={t("Attach files")}
                   disabled={
                     active || awaitingTools || session.data?.status === "closed"
                   }
                   onClick={() => setChoosingFiles(true)}
                 >
-                  <Paperclip size={18} />
-                </button>
-                <button
-                  className="primary"
+                  <Paperclip size={16} />
+                </IconButton>
+                <details className="response-instructions">
+                  <summary>{t("Response instructions")}</summary>
+                  <label
+                    className="moe-visually-hidden"
+                    htmlFor="response-instructions"
+                  >
+                    {t("Response instructions")}
+                  </label>
+                  <Textarea
+                    id="response-instructions"
+                    value={instructions}
+                    onChange={(event) => setInstructions(event.target.value)}
+                    rows={3}
+                    disabled={active || awaitingTools}
+                  />
+                </details>
+                {session.data?.context_tokens !== undefined && (
+                  <span className="mono context-tokens">
+                    {t("contextTokens", { count: session.data.context_tokens })}
+                  </span>
+                )}
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="send"
                   disabled={
                     (!content.trim() && !attachments.length) ||
                     send.isPending ||
@@ -465,14 +501,14 @@ export function Conversation({
                     session.data?.status === "closed"
                   }
                 >
-                  <Send size={16} />
+                  <Send size={15} />
                   {send.isPending ? t("Sending…") : t("Send")}
-                </button>
-              </div>
-            </footer>
-          </form>
-        </section>
-      )}
+                </Button>
+              </footer>
+            </form>
+          </section>
+        )}
+      </div>
       {choosingFiles && (
         <Attachments
           selected={attachments}
