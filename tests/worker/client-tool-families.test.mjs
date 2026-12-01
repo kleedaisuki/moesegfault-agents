@@ -11,9 +11,11 @@ import { fileURLToPath } from 'node:url';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { createIdentityFixture } from './auth-journey.mjs';
 import { createNativeSemanticsProvider } from './native-semantics-journey.mjs';
+import { nativeWorkerModules } from '../worker-typescript/bundle.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const nativeBundle = process.env.TYPESCRIPT_WORKER_BUNDLE && path.resolve(root, process.env.TYPESCRIPT_WORKER_BUNDLE);
+const build = nativeBundle ? path.dirname(nativeBundle) : path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 async function migrate(db) {
   for (const name of (await readdir(path.join(root, 'migrations'))).filter(name => name.endsWith('.sql')).sort()) {
     const sql = await readFile(path.join(root, 'migrations', name), 'utf8');
@@ -25,7 +27,7 @@ async function migrate(db) {
   }
 }
 
-test('compiled Rust Worker: caller-owned computer shell and patch lifecycle', { timeout: 75000 }, async t => {
+test(`${nativeBundle ? 'native TypeScript' : 'compiled Rust'} Worker: caller-owned computer shell and patch lifecycle`, { timeout: 180000 }, async t => {
   assert.ok(process.env.MAGENTS_CURRENT_SCHEMA_PYTHON,'Configure the current strict SDK interpreter for this new payload family');
   const encryptionKey = randomBytes(32);
   const identity = createIdentityFixture();
@@ -36,7 +38,7 @@ test('compiled Rust Worker: caller-owned computer shell and patch lifecycle', { 
   const directory = await mkdtemp(path.join(root, '.temp/native-semantics-'));
   const mf = new Miniflare(convertV4MiniflareOptions({
     modulesRoot: build,
-    modules: [
+    modules: nativeBundle ? await nativeWorkerModules(nativeBundle) : [
       { type: 'ESModule', path: path.join(build, 'worker/shim.mjs') },
       { type: 'ESModule', path: path.join(build, 'index.js') },
       { type: 'CompiledWasm', path: path.join(build, 'index_bg.wasm') },
@@ -93,16 +95,33 @@ test('compiled Rust Worker: caller-owned computer shell and patch lifecycle', { 
     {name:'shell',tool:{type:'shell',environment:{type:'local'}},call:{type:'shell_call',environment:{type:'local'},action:{commands:['echo hello'],timeout_ms:1000,max_output_length:1024}},result:{type:'shell_call_output',output:[{stdout:'hello',stderr:'',outcome:{type:'exit',exit_code:0}}]}},
     {name:'patch',tool:{type:'apply_patch'},call:{type:'apply_patch_call',operation:{type:'update_file',path:'example.txt',diff:'@@\n-old\n+new'}},result:{type:'apply_patch_call_output',status:'completed',output:'Applied'}}
   ];
+  if (process.env.MAGENTS_CLIENT_TOOL_GRAMMAR === '1') cases.push(
+    { name:'custom-lark', tool:{ type:'namespace', name:'query', description:'Owned query forms', tools:[{
+      type:'custom', name:'select', description:'A constrained query',
+      format:{ type:'grammar', syntax:'lark', definition:'start: "SELECT " digits ";"\ndigits: /[0-9]+/' },
+    }] }, call:{ type:'custom_tool_call', name:'select', namespace:'query', input:'SELECT 42;' },
+      result:{ type:'custom_tool_call_output', output:'42' } },
+    { name:'custom-regex', tool:{ type:'custom', name:'stamp', description:'An exact date',
+      format:{ type:'grammar', syntax:'regex', definition:'[0-9]{4}-[0-9]{2}-[0-9]{2}' },
+    }, call:{ type:'custom_tool_call', name:'stamp', input:'2026-11-30' },
+      result:{ type:'custom_tool_call_output', output:'Recorded' } },
+  );
   const filter=process.env.MAGENTS_CLIENT_TOOL_CASE;
   const selected=cases.filter(spec=>!filter||spec.name===filter);
   assert.ok(selected.length, 'Unknown client tool selector');
   const receipts=[];
-  for(const spec of cases) await t.test(spec.name+' returns exact typed results and forks without re-execution',{skip:!selected.includes(spec)},async()=>{
+  for(const spec of cases) await t.test(spec.name+' returns exact typed results and forks without re-execution',{skip:!selected.includes(spec),timeout:25000},async()=>{
     const principal=await createBrowserPrincipal({mf,db,encryptionKey,owner:'client-'+spec.name});
     const callId='client-call-'+spec.name;
     const call={...spec.call,id:'provider-'+spec.name,call_id:callId,status:'completed',vendor_secret:'NEVER_PUBLIC'};
     const final={id:'provider-final',type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'Caller result received.',annotations:[],logprobs:[]}]};
-    const state=providers.register('client-'+spec.name,[{output:[call]},{output:[final],check(body){const results=body.input.filter(item=>item.type===spec.result.type);assert.equal(results.length,1);assert.equal(results[0][spec.name==='local-shell'?'id':'call_id'],callId);}},{output:[final]}]);
+    const state=providers.register('client-'+spec.name,[{output:[call]},{output:[final],check(body){
+      const wireType=spec.result.type==='custom_tool_call_output'?'function_call_output':spec.result.type;
+      const results=body.input.filter(item=>item.type===wireType);
+      assert.equal(results.length,1);
+      assert.equal(results[0][spec.name==='local-shell'?'id':'call_id'],callId);
+      if(wireType!==spec.result.type) assert.equal(results[0].output,spec.result.output);
+    }},{output:[final]}]);
     const credential=await principal.browser('POST','/v1/provider-keys',{protocol:'openai',base_url:state.baseUrl,api_key:state.key},201);
     const agent=await request('POST','/v1/agents',{name:'Caller '+spec.name,instructions:'Protected caller prefix',model:{provider:'byok',credential_id:credential.id,protocol:'responses',model:state.model,context_window:32768,max_output_tokens:512},workspace:false,tools:[],compaction_percent:80},201,principal.apiKey);
     let rawEventsPromise;
@@ -151,6 +170,7 @@ test('compiled Rust Worker: caller-owned computer shell and patch lifecycle', { 
     }
     const key='client-result-'+spec.name;
     const continuation=await client.responses.create({model:agent.id,previous_response_id:initial.id,input:[result],tools:[spec.tool]},{headers:{'Idempotency-Key':key}});
+    assert.equal(continuation.status,'completed',state.failure?.message);
     const replay=await client.responses.create({model:agent.id,previous_response_id:initial.id,input:[result],tools:[spec.tool]},{headers:{'Idempotency-Key':key}});
     assert.equal(replay.id,continuation.id);
     assert.equal(state.calls,2,'idempotent caller result must not rerun the tool or model');
@@ -170,6 +190,8 @@ test('compiled Rust Worker: caller-owned computer shell and patch lifecycle', { 
     receipts.push({family:spec.name,provider_actions:state.calls,root:initial.id,continuation:continuation.id,branch:branch.id});
   });
   assert.equal(receipts.length,selected.length,'do not publish evidence after any failed family');
-  await mkdir(path.join(root,'.cache/v0.3-ci'),{recursive:true});
-  await writeFile(path.join(root,'.cache/v0.3-ci/client-tool-families'+(filter?'-'+filter:'')+'.json'),JSON.stringify({source:process.env.GITHUB_SHA??null,fixture:'actual-compiled-rust-worker',wasm_sha256:createHash('sha256').update(await readFile(path.join(build,'index_bg.wasm'))).digest('hex'),external_network_calls:0,receipts},null,2));
+  const evidenceDirectory = nativeBundle ? '.temp/worker-typescript' : '.cache/v0.3-ci';
+  await mkdir(path.join(root,evidenceDirectory),{recursive:true});
+  const artifact = nativeBundle ? {fixture:'actual-native-typescript-worker',bundle_sha256:createHash('sha256').update(await readFile(nativeBundle)).digest('hex')} : {fixture:'actual-compiled-rust-worker',wasm_sha256:createHash('sha256').update(await readFile(path.join(build,'index_bg.wasm'))).digest('hex')};
+  await writeFile(path.join(root,evidenceDirectory,'client-tool-families'+(filter?'-'+filter:'')+'.json'),JSON.stringify({source:process.env.GITHUB_SHA??null,...artifact,external_network_calls:0,receipts},null,2));
 });

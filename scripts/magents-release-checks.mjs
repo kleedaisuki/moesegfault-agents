@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { changedRustTests, runChecks, rustTestArguments } from './incremental-checks.mjs';
 
-const FILE = 'crates/magents/tests/space_responses.rs';
+const FILE = 'legacy/crates/magents/tests/space_responses.rs';
 const PLATFORMS = { 'x86_64-unknown-linux-gnu': 'linux', 'x86_64-pc-windows-msvc': 'win32' };
 const V030_CASES = [
   'auxiliary_commands_preserve_native_requests_and_complete_compacted_windows',

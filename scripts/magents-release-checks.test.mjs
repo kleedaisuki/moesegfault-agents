@@ -5,7 +5,7 @@ import test from 'node:test';
 import { releaseChecks, runReleaseChecks } from './magents-release-checks.mjs';
 
 const source = 'a'.repeat(40);
-const content = readFileSync(new URL('../crates/magents/tests/space_responses.rs', import.meta.url), 'utf8');
+const content = readFileSync(new URL('../legacy/crates/magents/tests/space_responses.rs', import.meta.url), 'utf8');
 const names = [
   'auxiliary_commands_preserve_native_requests_and_complete_compacted_windows',
   'native_conversation_crud_items_and_container_routes_preserve_json',
@@ -81,10 +81,10 @@ test('native release workflow retains tag source two-platform attach and byte ch
   assert.ok(workflow.includes('if actual != f"magents {version}":'));
   assert.ok(workflow.includes(String.raw`write_bytes(f"{checksum}  {archive.name}\n".encode("ascii"))`));
   const attach = workflow.slice(workflow.indexOf('  attach:'));
-  assert.match(attach, /needs: package/);
-  assert.doesNotMatch(attach, /if: always\(\)/);
+  assert.match(attach, /needs: \[prepare, package\]/);
+  assert.match(attach, /if: always\(\) && needs\.prepare\.outputs\.mode == 'build' && needs\.package\.result == 'success'/);
   assert.match(attach, /pattern: magents-\*/);
-  assert.ok(attach.includes('sha256sum --check *.sha256'));
+  assert.ok(attach.includes('sha256sum --check -- *.sha256'));
   assert.ok(attach.includes('run: gh release upload "$RELEASE_TAG" dist/*'));
   assert.doesNotMatch(workflow, /--clobber|gh release create|git (?:push|tag)\b/);
 });

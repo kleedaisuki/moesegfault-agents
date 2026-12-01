@@ -8,10 +8,10 @@ import sqlite3
 import unittest
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-FUND: str = (ROOT / "crates/agents-worker/src/file_index_funding.rs").read_text(encoding="utf-8")
-ROUTES: str = (ROOT / "crates/agents-worker/src/file_search_routes.rs").read_text(encoding="utf-8")
-INDEX: str = (ROOT / "crates/agents-worker/src/file_index.rs").read_text(encoding="utf-8")
-SCHEDULER: str = (ROOT / "crates/agents-worker/src/file_index_scheduler.rs").read_text(encoding="utf-8")
+FUND: str = (ROOT / "legacy/crates/agents-worker/src/file_index_funding.rs").read_text(encoding="utf-8")
+ROUTES: str = (ROOT / "legacy/crates/agents-worker/src/file_search_routes.rs").read_text(encoding="utf-8")
+INDEX: str = (ROOT / "legacy/crates/agents-worker/src/file_index.rs").read_text(encoding="utf-8")
+SCHEDULER: str = (ROOT / "legacy/crates/agents-worker/src/file_index_scheduler.rs").read_text(encoding="utf-8")
 
 
 def sql(source: str, prefix: str) -> str:
@@ -113,7 +113,7 @@ class BatchFundingTests(unittest.TestCase):
         self.pause()
         self.assertEqual(self.db.execute("SELECT status,public_status FROM vector_store_public_files").fetchone(), ("in_progress","failed"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM file_search_cleanup_jobs").fetchone(), (0,))
-        stores: str = (ROOT / "crates/agents-worker/src/vector_store_routes.rs").read_text(encoding="utf-8")
+        stores: str = (ROOT / "legacy/crates/agents-worker/src/vector_store_routes.rs").read_text(encoding="utf-8")
         self.db.row_factory = sqlite3.Row
         row: sqlite3.Row = self.db.execute(sql(stores,"SELECT vs.id,vs.name")+" WHERE vs.account_id='a' GROUP BY vs.id").fetchone()
         self.assertEqual((row["in_progress"],row["failed"]), (0,1))

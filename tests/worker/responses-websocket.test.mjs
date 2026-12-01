@@ -8,11 +8,13 @@ import OpenAI from 'openai';
 import { ResponsesWS } from 'openai/resources/responses/ws';
 import { fileURLToPath } from 'node:url';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+import { nativeWorkerModules } from '../worker-typescript/bundle.mjs';
 import { createIdentityFixture } from './auth-journey.mjs';
 import { createResponseJourneyFixture, createResponsesProviderFixture } from './responses-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const nativeBundle = process.env.TYPESCRIPT_WORKER_BUNDLE;
+const build = nativeBundle ? path.dirname(path.resolve(root, nativeBundle)) : path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 async function migrate(db) {
   for (const name of (await readdir(path.join(root, 'migrations'))).filter(name => name.endsWith('.sql')).sort()) {
     const sql = await readFile(path.join(root, 'migrations', name), 'utf8');
@@ -25,7 +27,7 @@ async function migrate(db) {
 }
 
 
-test('compiled Rust Worker: authenticated Responses WebSocket journeys', { timeout: 120000 }, async t => {
+test(`${nativeBundle ? 'native TypeScript' : 'compiled Rust'} Worker: authenticated Responses WebSocket journeys`, { timeout: 120000 }, async t => {
   const encryptionKey = randomBytes(32);
   const identity = createIdentityFixture();
   const providers = createResponsesProviderFixture();
@@ -34,7 +36,7 @@ test('compiled Rust Worker: authenticated Responses WebSocket journeys', { timeo
   const directory = await mkdtemp(path.join(root, '.temp/responses-websocket-'));
   const mf = new Miniflare(convertV4MiniflareOptions({
     modulesRoot: build,
-    modules: [
+    modules: nativeBundle ? await nativeWorkerModules(path.resolve(root, nativeBundle)) : [
       { type: 'ESModule', path: path.join(build, 'worker/shim.mjs') },
       { type: 'ESModule', path: path.join(build, 'index.js') },
       { type: 'CompiledWasm', path: path.join(build, 'index_bg.wasm') },
@@ -509,11 +511,11 @@ async function selectedCases(parent) {
     artifact_id: provenance?.artifact_id ?? null,
     fixture_head_sha: spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim(),
     fixture_sha256: sha(await readFile(fileURLToPath(import.meta.url))),
-    wasm_sha256: sha(await readFile(path.join(build, 'index_bg.wasm'))),
+    ...(nativeBundle ? { worker_sha256: sha(await readFile(path.resolve(root, nativeBundle))) } : { wasm_sha256: sha(await readFile(path.join(build, 'index_bg.wasm'))) }),
     selected_case_ids: selected,
     cases: Object.fromEntries([...caseIds.values()].map(id => [id, { executed: false, status: 'not_executed' }])),
   };
-  const directory = path.join(root, '.cache/verification');
+  const directory = path.join(root, nativeBundle ? '.temp/verification' : '.cache/verification');
   await mkdir(directory, { recursive: true });
   const save = () => writeFile(path.join(directory, 'ws-cases.json'), JSON.stringify(receipt, null, 2) + '\n');
   await save();

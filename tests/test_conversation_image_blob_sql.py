@@ -8,8 +8,8 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/workspace_image_execution.rs").read_text(encoding="utf-8")
-REGISTRY: str = (ROOT / "crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/workspace_image_execution.rs").read_text(encoding="utf-8")
+REGISTRY: str = (ROOT / "legacy/crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { configuredDeploymentRuntime, deploymentRuntime, renderDeploymentConfig, requireDistinctEnvironmentDatabases, supportedWorkerRuntimes } from './deploy-config.mjs';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 const sha = '0123456789abcdef0123456789abcdef01234567';
 const account = '0123456789abcdef0123456789abcdef';
@@ -313,4 +314,14 @@ test('legacy configured absence keeps hosted capabilities disabled and provenanc
   assert.equal(target.worker_loaders, undefined);
   assert.equal(target.ai, undefined); assert.equal(target.vectorize, undefined);
   assert.equal(target.vars.EXISTING, 'retained');
+});
+
+
+test('canonical release assembly selects the exact native artifact without rebuilding archived Rust', () => {
+  const config = renderDeploymentConfig(input(), { DEPLOY_ENVIRONMENT: 'production',
+    CLOUDFLARE_ACCOUNT_ID: account, GITHUB_SHA: sha });
+  assert.equal(config.main, resolve('.temp/worker-typescript/release/index.js'));
+  assert.equal(config.no_bundle, true);
+  assert.equal(config.build, undefined);
+  assert.ok(config.rules.some(rule => rule.type === 'Data' && rule.globs.includes('**/*.json.gz')));
 });

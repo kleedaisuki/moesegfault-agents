@@ -10,7 +10,7 @@ import { createIdentityFixture } from './auth-journey.mjs';
 import { createDiscoveryProvider, runServerDiscovery, runInvalidDiscoveryArguments, runNativeDiscovery, runInvalidClientSearch, runCallerAuthority } from './tool-discovery-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const cases = [
   { id: 'server', name: 'server tool discovery preserves static prefix and namespace handoff through replay', run: runServerDiscovery },
   { id: 'strict_invalid', name: 'disobedient discovered strict arguments fail with known usage and zero completed handoff', run: runInvalidDiscoveryArguments },

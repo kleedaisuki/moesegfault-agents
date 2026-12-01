@@ -1,13 +1,13 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/agents-core",
-  "crates/agents-auth",
-  "crates/agents-worker",
+  "legacy/crates/agents-core",
+  "legacy/crates/agents-auth",
+  "legacy/crates/agents-worker",
   "crates/workspace-daemon",
-  "crates/magents",
+  "legacy/crates/magents",
 ]
-exclude = ["third_party/deepseek-recipe", "third_party/llguidance"]
+exclude = ["legacy/third_party/deepseek-recipe", "legacy/third_party/llguidance"]
 
 [workspace.package]
 version = "0.3.0"

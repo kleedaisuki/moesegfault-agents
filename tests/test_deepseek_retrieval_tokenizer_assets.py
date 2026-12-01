@@ -8,7 +8,7 @@ import unittest
 from typing import Any
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-ASSETS: Path = ROOT / 'third_party/deepseek-recipe/assets'
+ASSETS: Path = ROOT / 'legacy/third_party/deepseek-recipe/assets'
 
 
 class SharedPlainVocabulary(unittest.TestCase):
@@ -21,7 +21,7 @@ class SharedPlainVocabulary(unittest.TestCase):
             encoded: bytes = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
             self.assertEqual(hashlib.sha256(encoded).hexdigest(), expected)
             self.assertEqual(manifest[profile]['plain_vocabulary_sha256'], expected)
-        source: str = (ROOT / 'crates/agents-worker/src/deepseek_tokenizer.rs').read_text()
+        source: str = (ROOT / 'legacy/crates/agents-worker/src/deepseek_tokenizer.rs').read_text()
         self.assertIn(expected, source)
 
     def test_narrow_plain_accessors_have_lf_source_provenance(self) -> None:

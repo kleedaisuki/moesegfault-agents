@@ -15,6 +15,10 @@ updates:
     directory: /apps/dashboard
     schedule:
       interval: weekly
+  - package-ecosystem: nuget
+    directory: /apps/magents
+    schedule:
+      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -9,8 +9,8 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PINS = (ROOT / "crates/agents-worker/src/space_pins.rs").read_text(encoding="utf-8")
-SPACE = (ROOT / "crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
+PINS = (ROOT / "legacy/crates/agents-worker/src/space_pins.rs").read_text(encoding="utf-8")
+SPACE = (ROOT / "legacy/crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:
@@ -37,7 +37,7 @@ class FileAttachmentPinSqlTests(unittest.TestCase):
         for owner in ("alice", "bob"):
             self.db.execute("INSERT INTO accounts VALUES(?, 'issuer', ?, 0, 0)", (owner, owner))
             self.db.execute("INSERT INTO agents VALUES(?,?,?,'{}',0,0,NULL)", (owner, owner, owner))
-            self.db.execute("INSERT INTO sessions VALUES(?,?,?,?,'idle','{}','pin',0,0,NULL,NULL,NULL)",
+            self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES(?,?,?,?,'idle','{}','pin',0,0)",
                             (owner, owner, owner, "do-" + owner))
             self.db.execute("INSERT INTO spaces VALUES(?,?,?,0,0)", ("space-" + owner, owner, owner))
             self.route("resp-" + owner, owner)

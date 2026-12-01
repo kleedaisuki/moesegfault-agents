@@ -12,7 +12,7 @@ import { createIdentityFixture } from './auth-journey.mjs';
 import { dispatchSDKFetch } from './sdk-miniflare-fetch.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const unit = 'allocated_vector_dimension_ms';
 
 test('compiled Rust Worker: vector capacity carries units until confirmed native cleanup', { timeout: 45000 }, async t => {

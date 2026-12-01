@@ -16,8 +16,8 @@ test('new Code context and write journeys use the actual container job', () => {
 test('new runtime source interfaces do not replay accepted auxiliary or tokenizer journeys', () => {
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const selected = selections(revision, revision, [
-    'crates/agents-worker/src/auxiliary_context.rs',
-    'crates/agents-worker/src/deepseek_tokenizer.rs',
+    'legacy/crates/agents-worker/src/auxiliary_context.rs',
+    'legacy/crates/agents-worker/src/deepseek_tokenizer.rs',
   ]);
   assert.equal(selected.worker.filter(check => check.env.MAGENTS_WORKER_CASE).length, 0);
 });

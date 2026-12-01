@@ -9,7 +9,7 @@ on:
         required: false
         default: ''
       reuse_run:
-        description: Successful immutable package run to promote without rebuilding (requires release_tag)
+        description: Historical Rust package run to promote without rebuilding (requires release_tag)
         type: string
         required: false
         default: ''
@@ -37,7 +37,8 @@ jobs:
       contents: write
       actions: read
     outputs:
-      mode: ${{ steps.plan.outputs.mode }}
+      mode: ${{ steps.plan.outputs.mode || steps.native.outputs.mode }}
+      implementation: ${{ steps.source.outputs.implementation }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -47,10 +48,33 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.13'
+      - id: source
+        name: Select the CLI implementation from the checked-out source
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          implementation: str = "native" if Path("apps/magents/magents.csproj").is_file() else "rust"
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"implementation={implementation}\n")
       - id: plan
+        if: steps.source.outputs.implementation == 'rust'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/magents-release-promotion.py plan
+      - name: Verify Native AOT release selection and immutable metadata
+        if: steps.source.outputs.implementation == 'native'
+        run: python -m unittest scripts/test_package_magents_native.py
+      - id: native
+        if: steps.source.outputs.implementation == 'native'
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          if os.environ.get("REUSE_RUN"):
+              raise SystemExit("reuse_run is for historical Rust packages; Native AOT packages are built from the selected checkout")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write("mode=build\n")
 
   package:
     needs: prepare
@@ -64,8 +88,10 @@ jobs:
         include:
           - runner: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
+            rid: linux-x64
           - runner: windows-2022
             target: x86_64-pc-windows-msvc
+            rid: win-x64
     defaults:
       run:
         shell: bash
@@ -75,15 +101,59 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ (github.event.release.tag_name || inputs.release_tag) && format('refs/tags/{0}', github.event.release.tag_name || inputs.release_tag) || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.prepare.outputs.implementation == 'native'
+        with:
+          dotnet-version: '10.0.404'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: needs.prepare.outputs.implementation == 'native'
+        with:
+          python-version: '3.13'
+      - name: Read the Native AOT package version
+        if: needs.prepare.outputs.implementation == 'native'
+        shell: python
+        run: |
+          import os, subprocess
+          from pathlib import Path
+          version: str = subprocess.check_output(["dotnet", "msbuild", "apps/magents/magents.csproj", "-getProperty:Version", "-nologo"], text=True).strip()
+          with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as output:
+              output.write(f"PACKAGE_VERSION={version}\n")
+      - name: Install Native AOT prerequisites
+        if: needs.prepare.outputs.implementation == 'native' && runner.os == 'Linux'
+        run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          clang zlib1g-dev dbus-daemon gnome-keyring libsecret-1-0 python3-cryptography
+      - name: Build the Native AOT distributable
+        if: needs.prepare.outputs.implementation == 'native'
+        run: |
+          dotnet restore apps/magents/magents.csproj --locked-mode
+          dotnet publish apps/magents/magents.csproj --no-restore -c Release -r ${{ matrix.rid }} -p:PublishAot=true -o .temp/magents-publish
+      - name: Verify native OAuth login, refresh, and logout
+        if: needs.prepare.outputs.implementation == 'native' && runner.os == 'Linux'
+        run: /usr/bin/python3 apps/magents/tests/oauth_journey.py --binary .temp/magents-publish/magents
+      - name: Verify Windows Credential Manager login, refresh, and logout
+        if: needs.prepare.outputs.implementation == 'native' && runner.os == 'Windows'
+        env:
+          MAGENTS_OAUTH_FIXTURE_MACHINE_ROOT: '1'
+        run: |
+          python -m pip install cryptography==43.0.0
+          python apps/magents/tests/oauth_journey.py --binary .temp/magents-publish/magents.exe
+      - name: Verify and package the exact Native AOT release binary
+        if: needs.prepare.outputs.implementation == 'native'
+        run: python scripts/package-magents-native.py --publish .temp/magents-publish --runtime ${{ matrix.rid }} --output dist
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        if: needs.prepare.outputs.implementation == 'rust'
         with:
           toolchain: 1.98.1
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        if: needs.prepare.outputs.implementation == 'rust'
         with:
           shared-key: magents-release-${{ matrix.target }}
       - name: Read the actual package version and validate release tag
+        if: needs.prepare.outputs.implementation == 'rust'
         shell: python
         run: |
           import json, os, subprocess
@@ -102,12 +172,14 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
               output.write(f"PACKAGE_VERSION={version}\n")
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.prepare.outputs.implementation == 'rust'
         with:
           node-version: 24
       - name: Test the v0.3 CLI increment on the actual native release binary
+        if: needs.prepare.outputs.implementation == 'rust'
         run: node scripts/magents-release-checks.mjs
       - name: Retain platform-specific native release validation
-        if: always()
+        if: always() && needs.prepare.outputs.implementation == 'rust'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: native-checks-${{ env.PACKAGE_VERSION }}-${{ matrix.target }}
@@ -115,8 +187,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Build the distributable binary
+        if: needs.prepare.outputs.implementation == 'rust'
         run: cargo build --locked --release -p magents --target "$TARGET"
       - name: Verify and package binary with source metadata
+        if: needs.prepare.outputs.implementation == 'rust'
         shell: python
         run: |
           import hashlib, json, os, pathlib, subprocess, tarfile, zipfile
@@ -185,7 +259,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(find . -maxdepth 1 -name '*.sha256' | wc -l)" -eq 2
-          sha256sum --check *.sha256
+          sha256sum --check -- *.sha256
       - name: Attach without creating releases or replacing existing assets
         env:
           GH_TOKEN: ${{ github.token }}

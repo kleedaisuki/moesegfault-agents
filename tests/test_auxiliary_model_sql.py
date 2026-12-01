@@ -7,8 +7,8 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-METER: str = (ROOT / "crates/agents-worker/src/metering.rs").read_text(encoding="utf-8")
-SCOPED: str = (ROOT / "crates/agents-worker/src/store_auxiliary.rs").read_text(encoding="utf-8")
+METER: str = (ROOT / "legacy/crates/agents-worker/src/metering.rs").read_text(encoding="utf-8")
+SCOPED: str = (ROOT / "legacy/crates/agents-worker/src/store_auxiliary.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:

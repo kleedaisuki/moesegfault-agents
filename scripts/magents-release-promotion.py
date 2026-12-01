@@ -131,7 +131,7 @@ def source_matches(source: str, release: str) -> None:
 
 
 def expected_plan(version: str, target: str, source: str) -> dict[str, Any]:
-    script: str = "import {readFileSync} from 'node:fs'; import {releaseChecks} from './scripts/magents-release-checks.mjs'; console.log(JSON.stringify(releaseChecks(process.argv[1],process.argv[2],process.argv[3],readFileSync('crates/magents/tests/space_responses.rs','utf8'),process.argv[4])));"
+    script: str = "import {readFileSync} from 'node:fs'; import {releaseChecks} from './scripts/magents-release-checks.mjs'; console.log(JSON.stringify(releaseChecks(process.argv[1],process.argv[2],process.argv[3],readFileSync('legacy/crates/magents/tests/space_responses.rs','utf8'),process.argv[4])));"
     return json.loads(command(["node", "--input-type=module", "-e", script, version, target, source, TARGETS[target]]))
 
 

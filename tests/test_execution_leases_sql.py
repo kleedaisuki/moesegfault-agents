@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / 'crates/agents-worker/src/execution_leases.rs').read_text(encoding='utf-8')
+SOURCE: str = (ROOT / 'legacy/crates/agents-worker/src/execution_leases.rs').read_text(encoding='utf-8')
 ADMIT: str = re.search(r'const ADMIT_SQL: &str = "([^"]+)"', SOURCE).group(1)  # type: ignore[union-attr]
 UNUSED: str = re.search(r'const UNUSED_SQL: &str = "([^"]+)"', SOURCE).group(1)  # type: ignore[union-attr]
 RELEASE: str = re.search(r'const RELEASE_SQL: &str = "([^"]+)"', SOURCE).group(1)  # type: ignore[union-attr]

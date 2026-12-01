@@ -6,9 +6,9 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE = (ROOT / "crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
-AUTH = (ROOT / "crates/agents-worker/src/auth.rs").read_text(encoding="utf-8")
-ALLOWANCES = (ROOT / "crates/agents-worker/src/allowances.rs").read_text(encoding="utf-8")
+STORE = (ROOT / "legacy/crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
+AUTH = (ROOT / "legacy/crates/agents-worker/src/auth.rs").read_text(encoding="utf-8")
+ALLOWANCES = (ROOT / "legacy/crates/agents-worker/src/allowances.rs").read_text(encoding="utf-8")
 SNAPSHOTS = re.search(r'const VERIFIED_SUBSCRIPTIONS_SQL: &str = "([^"]+)";', STORE).group(1)
 KEY_LOOKUP = next(sql for sql in re.findall(r'\.prepare\("([^"\n]+)"\)', AUTH)
                   if sql.startswith("SELECT account_id,last_used_at FROM api_keys"))

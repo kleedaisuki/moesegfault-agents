@@ -31,10 +31,20 @@ export function verifyDeepSeekResolver(sourceText) {
   return { origin: 'https://api.deepseek.com', resolverSha256: createHash('sha256').update(sourceText).digest('hex'), evidence: 'exact_source_static_mapping_not_live_upstream_observation' };
 }
 
-export function verifyServingSource(build, root = process.cwd()) {
+export function legacyWorkerSource(build, file, root = process.cwd()) {
   assert.match(build ?? '', /^[a-f0-9]{40}$/, 'exact_serving_source_required');
-  const source = execFileSync('git', ['show', `${build}:crates/agents-worker/src/provider_config.rs`], { cwd: root, encoding: 'utf8', maxBuffer: 128 * 1024, timeout: 10000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  return { source: build, ...verifyDeepSeekResolver(source) };
+  assert.match(file, /^[a-z_]+\.rs$/);
+  const options = { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024, timeout: 10000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] };
+  try {
+    return execFileSync('git', ['show', `${build}:crates/agents-worker/src/${file}`], options);
+  } catch (error) {
+    if (error.status !== 128) throw error;
+    return execFileSync('git', ['show', `${build}:legacy/crates/agents-worker/src/${file}`], options);
+  }
+}
+
+export function verifyServingSource(build, root = process.cwd()) {
+  return { source: build, ...verifyDeepSeekResolver(legacyWorkerSource(build, 'provider_config.rs', root)) };
 }
 
 export function assertAvailableDirectDeepSeek(catalog, expectedModel = 'deepseek-flash') {

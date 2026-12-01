@@ -3,22 +3,40 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:worker": "cd crates/agents-worker && worker-build --release",
+    "build:worker": "npm run build:worker:typescript",
+    "build:worker:legacy": "cd legacy/crates/agents-worker && worker-build --release",
+    "build:worker:typescript": "python3 scripts/worker-typescript.py bundle",
+    "build:worker:production-preview": "python3 scripts/worker-typescript.py bundle-production",
     "build:dashboard": "npm --prefix apps/dashboard run build",
-    "dev": "wrangler dev --env staging",
-    "deploy:staging": "wrangler deploy --env staging",
-    "deploy:production": "wrangler deploy --env production",
+    "dev": "python3 scripts/worker-typescript.py dev",
+    "dev:legacy": "npm run build:worker:legacy && wrangler dev legacy/crates/agents-worker/build/worker/shim.mjs --env staging",
+    "deploy:staging": "python3 scripts/worker-typescript.py deploy-staging",
+    "deploy:production": "python3 scripts/worker-artifact.py deploy-production",
+    "upload:staging:typescript": "python3 scripts/worker-typescript.py upload-staging",
     "test:tooling": "node --test scripts/*.test.mjs",
-    "test:worker": "node --test tests/worker/*.test.mjs"
+    "test:worker": "npm run test:worker:typescript",
+    "test:worker:legacy": "node --test tests/worker/*.test.mjs",
+    "test:worker:typescript": "node --test --test-concurrency=4 tests/worker-typescript/*.test.mjs",
+    "typecheck:worker:typescript": "tsc --noEmit -p apps/worker/tsconfig.json"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261129.1",
+    "@types/omggif": "1.0.5",
+    "esbuild": "0.28.2",
+    "fast-png": "7.0.1",
     "miniflare": "5.20261019.2-beta",
+    "omggif": "1.0.10",
     "openai": "7.43.0",
+    "typescript": "5.9.3",
     "wrangler": "4.152.0"
   },
   "overrides": {
     "miniflare": {
       "undici": "7.30.1"
     }
+  },
+  "dependencies": {
+    "@huggingface/jinja": "0.5.13",
+    "re2js": "2.10.0"
   }
 }

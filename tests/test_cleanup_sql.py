@@ -5,8 +5,8 @@ import sqlite3
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-GRANT = re.search(r'const GRANT: &str = "(.*?)";', (ROOT / 'crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
-RESERVE = re.search(r'db.prepare\("(INSERT INTO usage_reservations .*?)"\)', (ROOT / 'crates/agents-worker/src/metering.rs').read_text(), re.S).group(1)
+GRANT = re.search(r'const GRANT: &str = "(.*?)";', (ROOT / 'legacy/crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
+RESERVE = re.search(r'db.prepare\("(INSERT INTO usage_reservations .*?)"\)', (ROOT / 'legacy/crates/agents-worker/src/metering.rs').read_text(), re.S).group(1)
 
 
 class CleanupTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class CleanupTests(unittest.TestCase):
         self.db.execute("INSERT INTO accounts VALUES('a','issuer','a',0,0)")
         self.db.execute("INSERT INTO usage_accounts VALUES('a',0,0,0,0)")
         self.db.execute("INSERT INTO agents VALUES('agent','a','test','{}',0,0,NULL)")
-        self.db.execute("INSERT INTO sessions VALUES('s','a','agent','do','active','{}','pin',0,0,NULL,NULL,NULL)")
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES('s','a','agent','do','active','{}','pin',0,0)")
         self.grant(0, 100)
 
     def tearDown(self):

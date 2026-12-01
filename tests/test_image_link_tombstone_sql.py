@@ -7,7 +7,7 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
 LINK: str = next(sql for sql in re.findall(r'\.prepare\("([^"\n]+)"\)', SOURCE)
                  if sql.startswith("INSERT INTO space_files(id,account_id,space_id,filename,purpose,content_type,object_key,blob_key"))
 GUARD: str = " AND NOT EXISTS(SELECT 1 FROM space_files WHERE account_id=?2 AND inline_key=?12)"

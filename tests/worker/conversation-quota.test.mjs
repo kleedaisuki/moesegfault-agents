@@ -11,7 +11,7 @@ import { createIdentityFixture } from './auth-journey.mjs';
 import { createBrowserPrincipal } from './browser-principal.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const limit = 256 * 1024 * 1024;
 
 async function migrate(db) {

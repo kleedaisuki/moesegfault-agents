@@ -8,7 +8,7 @@ import unittest
 from typing import Any
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / 'crates/agents-worker/src/resources_d1_batch.rs').read_text(encoding='utf-8')
+SOURCE: str = (ROOT / 'legacy/crates/agents-worker/src/resources_d1_batch.rs').read_text(encoding='utf-8')
 SQL: dict[str, str] = dict(re.findall(r'const (\w+)_SQL: &str = "([^"\n]+)";', SOURCE))
 
 

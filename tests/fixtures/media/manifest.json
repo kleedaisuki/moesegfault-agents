@@ -1,0 +1,143 @@
+{
+  "oracle": "image-rs 0.25.10 Triangle + EXIF after resize",
+  "fixtures": [
+    {
+      "input": "rgb.png",
+      "mime": "image/png",
+      "reference": "reference/rgb.png.png",
+      "max_difference": 0
+    },
+    {
+      "input": "rgba.png",
+      "mime": "image/png",
+      "reference": "reference/rgba.png.png",
+      "max_difference": 0
+    },
+    {
+      "input": "gray.png",
+      "mime": "image/png",
+      "reference": "reference/gray.png.png",
+      "max_difference": 0
+    },
+    {
+      "input": "gray16.png",
+      "mime": "image/png",
+      "reference": "reference/gray16.png.png",
+      "max_difference": 0
+    },
+    {
+      "input": "palette.png",
+      "mime": "image/png",
+      "reference": "reference/palette.png.png",
+      "max_difference": 0
+    },
+    {
+      "input": "gray1.png",
+      "mime": "image/png",
+      "reference": "reference/gray1.png.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-1.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-1.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-2.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-2.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-3.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-3.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-4.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-4.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-5.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-5.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-6.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-6.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-7.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-7.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation-8.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/orientation-8.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "gray.jpg",
+      "mime": "image/jpeg",
+      "reference": "reference/gray.jpg.png",
+      "max_difference": 0
+    },
+    {
+      "input": "palette.gif",
+      "mime": "image/gif",
+      "reference": "reference/palette.gif.png",
+      "max_difference": 0
+    },
+    {
+      "input": "rgb-lossy.webp",
+      "mime": "image/webp",
+      "reference": "reference/rgb-lossy.webp.png",
+      "max_difference": 0
+    },
+    {
+      "input": "rgb-lossless.webp",
+      "mime": "image/webp",
+      "reference": "reference/rgb-lossless.webp.png",
+      "max_difference": 0
+    },
+    {
+      "input": "alpha-lossy.webp",
+      "mime": "image/webp",
+      "reference": "reference/alpha-lossy.webp.png",
+      "max_difference": 0
+    },
+    {
+      "input": "alpha-lossless.webp",
+      "mime": "image/webp",
+      "reference": "reference/alpha-lossless.webp.png",
+      "max_difference": 0
+    },
+    {
+      "input": "animated-lossy.webp",
+      "mime": "image/webp",
+      "reference": "reference/animated-lossy.webp.png",
+      "max_difference": 0
+    },
+    {
+      "input": "animated-lossless.webp",
+      "mime": "image/webp",
+      "reference": "reference/animated-lossless.webp.png",
+      "max_difference": 0
+    },
+    {
+      "input": "orientation.webp",
+      "mime": "image/webp",
+      "reference": "reference/orientation.webp.png",
+      "max_difference": 0
+    }
+  ]
+}

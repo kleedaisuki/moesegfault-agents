@@ -5,12 +5,12 @@ not to the installed skill folder.
 
 | Boundary | Implementation | Focused evidence |
 | --- | --- | --- |
-| Domain/context contracts | `crates/agents-core/src/` | Native tests and property tests |
-| Identity, BFF and credential envelopes | `crates/agents-auth/src/`, Worker `auth*.rs` / `provider_keys.rs` | Token/envelope tests; real registered login when affected |
-| HTTP, DO harness, pricing, projections | `crates/agents-worker/src/` | Native logic plus compiled-Wasm `tests/worker/` journeys |
+| Domain/context contracts | `apps/worker/src/`; original Rust contract in `legacy/crates/agents-core/src/` | Native tests, differential fixtures and persisted-state checks |
+| Identity, BFF and credential envelopes | `apps/worker/src/auth.ts`, `apps/worker/src/auth/`, `apps/worker/src/management/credentials.ts` | Original auth journeys on native workerd; real registered login when affected |
+| HTTP, DO harness, pricing, projections | `apps/worker/src/`; archive in `legacy/crates/agents-worker/src/` | Native `tests/worker-typescript/` journeys and unchanged Rust reference assertions in `tests/worker/` |
 | Atomic admission and migrations | `migrations/`, production SQL in Worker modules | `tests/test_*sql.py` |
 | Bash, checkpoint, restore | `crates/workspace-daemon/`, `container/` | Linux native and actual Docker journeys |
-| CLI and portable configurations | `crates/magents/`, `examples/` | Actual-binary `crates/magents/tests/` and offline TOML roundtrip |
+| CLI and portable configurations | `apps/magents/`, `examples/`; original CLI in `legacy/crates/magents/` | Actual Native AOT binary, `tests/cli/`, and argument/credential journeys in `apps/magents/tests/` |
 | Dashboard | `apps/dashboard/` | Interaction/build and real browser `e2e/` cases |
 | Packaging and deployment | `scripts/`, `.github/workflows/`, `wrangler.jsonc` | Contract tests and immutable artifact gates |
 
@@ -48,7 +48,7 @@ than execute that harness repeatedly. A fixture or result-counter failure is not
 evidence that an already accepted model/tool effect must run again; retain the
 original artifact/state and repair only the failed observation where possible.
 
-`npm run test:worker` requires an already built Worker artifact. A native unit
+`npm run test:worker:legacy` requires an already built Rust Worker artifact. A native unit
 test or wasm type check does not prove `worker-build` packaging or workerd HTTP
 behavior. Do not run the root workspace daemon directly with elevated privileges
 on a developer host: its UID-wide cleanup is designed for a dedicated container.

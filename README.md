@@ -1,11 +1,17 @@
 # moeSegFault Agents
 
-Rust agent sessions on Cloudflare Workers, Durable Objects and on-demand container workspaces. OpenAI-compatible clients call an agent configuration as a model; `magents` and the React dashboard manage the same account and sessions.
+Agent sessions on Cloudflare Workers, Durable Objects and on-demand container workspaces. OpenAI-compatible clients call an agent configuration as a model; `magents` and the React dashboard manage the same account and sessions.
 
 | Surface | Production | Staging |
 | --- | --- | --- |
 | API | `https://agents.moesegfault.dev/v1` | `https://agents-staging.moesegfault.dev/v1` |
 | Dashboard | `https://adash.moesegfault.dev` | `https://adash-staging.moesegfault.dev` |
+
+The repository includes the [C# Native AOT CLI](apps/magents/README.md) and the
+[TypeScript Worker](docs/rewrite-worker.md), which serves staging. The published
+v0.3.0 binaries and the production deployment still use the original Rust
+implementations. The [migration inventory](docs/rewrite-compatibility.md) records
+the staging cutover and the limits of forward and reverse state compatibility.
 
 ## Versions and availability
 
@@ -22,7 +28,7 @@ An Actions artifact or enabled staging feature is not a production release.
 | Conversations, exact input counting and compaction with protected instructions | [Context and state](docs/full-responses-auxiliary.md) |
 | Local tools, code execution, image generation, web/file search and MCP | [Tool boundaries](docs/full-responses-tools.md) |
 | One account Space, uploads and immutable workspace versions | [Space and workspace](docs/api.md#files-account-space-and-workspace-versions) |
-| Dashboard languages/themes/mobile layout, Rust CLI and portable agent skills | [CLI](docs/cli.md) · [Skills](skills/README.md) |
+| Dashboard languages/themes/mobile layout, CLI and portable agent skills | [CLI](docs/cli.md) · [Skills](skills/README.md) |
 
 Read [v0.3 notes](docs/releases/v0.3.0.md) for the user-facing changes and
 [release readiness](docs/v0.3-release-audit.md) for the actual promotion gates.
@@ -33,13 +39,13 @@ Each loads task-specific references on demand rather than the full manual.
 
 ```mermaid
 flowchart LR
-    SDK[OpenAI SDK] --> API[Rust Worker]
+    SDK[OpenAI SDK] --> API[Cloudflare Worker]
     CLI[magents] --> API
     Web[React dashboard / BFF] --> API
     API --> Identity[moeSegFault Identity]
     API --> Billing[moeSegFault Billing]
     API --> D1[Accounts / config / ledger: D1]
-    API --> Session[One Rust Durable Object per session]
+    API --> Session[One Durable Object per session]
     Session --> Provider[OpenRouter / DeepSeek / BYOK]
     Session --> Container[On-demand Rust workspace daemon + bash]
     Container --> Checkpoint[Batch compressed checkpoint]
@@ -114,9 +120,9 @@ Expand-Archive -LiteralPath $archive -DestinationPath magents
 .\magents\magents.exe auth login
 ```
 
-Move the verified binary to a directory on your `PATH` if desired. Interactive login uses Windows Credential Manager or Linux Secret Service; Linux desktop users need a running, unlocked Secret Service implementation such as GNOME Keyring or KWallet and a session D-Bus. There is no plaintext credential fallback. Headless environments can supply `MAGENTS_API_KEY` for API-key-authorized operations; account/skill/provider-key management still requires human login. macOS binary distribution is not included yet; build from source with `cargo install --locked --path crates/magents` when Rust and the platform keychain are available.
+Move the verified binary to a directory on your `PATH` if desired. Interactive login uses an OS credential store; Linux desktop users need a running, unlocked Secret Service implementation such as GNOME Keyring or KWallet and a session D-Bus. There is no plaintext credential fallback. Headless environments can supply `MAGENTS_API_KEY` for API-key-authorized operations; account/skill/provider-key management still requires human login. macOS binaries are not part of the existing release downloads.
 
-Each archive includes the license and `BUILD-INFO.json` with the actual Cargo version, source commit, target, and workflow run. Checksum sidecars use LF line endings on every platform. Checksums detect corruption, not publisher authenticity; these initial binaries are not code-signed. Manual runs default to artifacts only. To recover asset publication for an existing release, explicitly set the workflow's optional `release_tag` input (for example, `v0.1.0`): the workflow verifies the release version, actual binary source, both native platform receipts and checksums before attaching assets. This does not move the tag, create a release, or overwrite assets. A published release must match the package version (`vVERSION`); build metadata must retain the actual binary source even when verified artifacts are promoted. A release page without assets is not a completed binary publication.
+Each archive includes the license and `BUILD-INFO.json` with the package version, source commit, target, and workflow run. Checksum sidecars use LF line endings on every platform. Checksums detect corruption, not publisher authenticity. The packaging workflow selects Native AOT when the checked-out source contains the C# CLI; historical tags retain their Rust build and promotion path. New release tags must match the actual CLI version and checked-out commit. Manual runs without `release_tag` produce Actions artifacts only. Existing GitHub release assets, including published v0.3.0 binaries, are never replaced.
 
 ## Invariants
 
@@ -132,11 +138,10 @@ Each archive includes the license and `BUILD-INFO.json` with the actual Cargo ve
 
 | Path | Responsibility |
 | --- | --- |
-| `crates/agents-core` | Platform-independent state, pinned context, configuration and quotas |
-| `crates/agents-auth` | Identity validation, encryption and exact monetary domain types |
-| `crates/agents-worker` | Worker API, Rust session/auth Durable Objects, providers and bindings |
 | `crates/workspace-daemon` | Credential-isolated bash supervisor, checkpoint and restore |
-| `crates/magents` | Rust management CLI and system-browser login |
+| `apps/magents` | C# management CLI and system-browser login, published with Native AOT |
+| `apps/worker` | Native TypeScript Worker and Durable Objects candidate |
+| `legacy` | Archived Rust Worker, CLI, shared crates, and their vendored dependencies |
 | `apps/dashboard` | Same-origin React management UI |
 | `migrations` | Agents D1 schema and accounting constraints |
 | `tests/e2e` | Actual SDK and container HTTP user journeys |
@@ -149,11 +154,28 @@ Read [architecture](docs/architecture.md), [workspace](docs/workspace.md), [obse
 npm ci
 npm --prefix apps/dashboard ci
 npm --prefix apps/dashboard run build
-cargo test --locked -p agents-core -p agents-auth -p magents
-cargo install --locked worker-build --version 0.8.7
-npm run build:worker
+npm run typecheck:worker:typescript
+npm run build:worker:typescript
+python3 -m venv .venv
+.venv/bin/pip install -r tests/e2e/requirements-current.lock
+MAGENTS_CURRENT_SCHEMA_PYTHON=.venv/bin/python npm run test:worker:typescript
+dotnet publish apps/magents/magents.csproj -c Release -r linux-x64 -o .temp/magents-publish
+python3 scripts/package-magents-native.py --publish .temp/magents-publish --runtime linux-x64 --output dist
 ```
 
-`wrangler dev --env staging` also requires Docker for container work and a deliberately configured local Identity client. Never reuse production login callbacks or secrets for local development. The daemon must run in its dedicated container; do not run its privileged supervisor directly on a shared host.
+`npm run build:worker:typescript` is a Wrangler dry run against the base staging
+bindings; `npm run test:worker:typescript` uses local bindings with independent
+test data. `npm run dev` runs the TypeScript Worker with local bindings and
+isolated state under `.temp/worker-typescript/state`. To initialize its D1 schema:
+
+```sh
+python3 scripts/worker-typescript.py config
+npx wrangler d1 migrations apply DB --local --config .temp/worker-typescript/wrangler.json --persist-to .temp/worker-typescript/state
+```
+
+`npm run dev:legacy` runs the original reference. Both require Docker to exercise
+the workspace service and a deliberately configured local Identity client for
+interactive authentication. Never reuse production login callbacks or secrets for
+local development. Run the daemon only in its dedicated container.
 
 License: GPL-3.0-only; see [LICENSE](LICENSE).

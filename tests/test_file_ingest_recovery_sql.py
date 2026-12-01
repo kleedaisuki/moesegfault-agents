@@ -8,8 +8,8 @@ import sqlite3
 import unittest
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-INDEX: str = (ROOT / "crates/agents-worker/src/file_index.rs").read_text(encoding="utf-8")
-EFFECTS: str = (ROOT / "crates/agents-worker/src/file_index_effects.rs").read_text(encoding="utf-8")
+INDEX: str = (ROOT / "legacy/crates/agents-worker/src/file_index.rs").read_text(encoding="utf-8")
+EFFECTS: str = (ROOT / "legacy/crates/agents-worker/src/file_index_effects.rs").read_text(encoding="utf-8")
 
 
 def statement(source: str, prefix: str) -> str:
@@ -103,7 +103,7 @@ class IngestRecoveryTests(unittest.TestCase):
         self.db.execute("UPDATE vector_store_files SET generation='new-generation',service_profile_json=?", ('{"binding":"new"}',))
         self.assertEqual(self.db.execute("SELECT generation,service_profile_json FROM file_search_cleanup_jobs").fetchone(), ("generation", '{"binding":"old"}'))
         self.db.execute("INSERT INTO file_search_chunks(chunk_id,account_id,vector_store_id,file_id,file_sha256,generation,ordinal,text,byte_start,byte_end,embedding_model,embedding_dimensions,embedding_revision) VALUES('new-chunk','a','store','file','digest','new-generation',0,'newtopic',0,8,'model',2,'revision')")
-        gc: str = (ROOT / "crates/agents-worker/src/file_index_gc.rs").read_text(encoding="utf-8")
+        gc: str = (ROOT / "legacy/crates/agents-worker/src/file_index_gc.rs").read_text(encoding="utf-8")
         self.db.execute("UPDATE file_search_cleanup_jobs SET lease_id='gc-lease'")
         self.db.execute(statement(gc, "DELETE FROM file_search_chunks WHERE"), ("a", "store", "file", "generation", '["chunk","new-chunk"]', "gc-lease"))
         self.assertEqual(self.db.execute("SELECT chunk_id FROM file_search_chunks").fetchall(), [("new-chunk",)])

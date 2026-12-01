@@ -10,8 +10,8 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/space_pin_reconcile.rs").read_text(encoding="utf-8")
-PINS = (ROOT / "crates/agents-worker/src/space_pins.rs").read_text(encoding="utf-8")
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/space_pin_reconcile.rs").read_text(encoding="utf-8")
+PINS = (ROOT / "legacy/crates/agents-worker/src/space_pins.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:
@@ -48,7 +48,7 @@ class FilePinReconcileSqlTests(unittest.TestCase):
         self.db.close()
 
     def pin(self, owner: str, session: str, responses: int = 1) -> None:
-        self.db.execute("INSERT INTO sessions VALUES(?,?,?,?,'idle','{}','pin',0,0,NULL,NULL,NULL)",
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES(?,?,?,?,'idle','{}','pin',0,0)",
                         (session, owner, owner, "do-" + session))
         reference = [{"id": "file-" + owner, "object_key": "objects/" + owner,
                       "sha256": "ab" * 32, "bytes": 12}]

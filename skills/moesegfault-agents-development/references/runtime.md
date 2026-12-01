@@ -11,8 +11,8 @@
 | Session list/status index | D1 projection; not the conversation owner |
 | Logs, tracing and diagnostics | Separate operational data; never the financial ledger |
 
-Platform implementation lives in `crates/agents-worker`; pure contracts are in
-`crates/agents-core`. Resolve owner identity before routing to a DO or R2 object.
+Platform implementation lives in `legacy/crates/agents-worker`; pure contracts are in
+`legacy/crates/agents-core`. Resolve owner identity before routing to a DO or R2 object.
 An opaque ID, URL, trace ID or object key is not an authorization grant.
 
 ## Execution and context

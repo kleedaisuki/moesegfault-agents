@@ -6,8 +6,8 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWANCES = (ROOT / 'crates/agents-worker/src/allowances.rs').read_text(encoding='utf-8')
-METERING = (ROOT / 'crates/agents-worker/src/metering.rs').read_text(encoding='utf-8')
+ALLOWANCES = (ROOT / 'legacy/crates/agents-worker/src/allowances.rs').read_text(encoding='utf-8')
+METERING = (ROOT / 'legacy/crates/agents-worker/src/metering.rs').read_text(encoding='utf-8')
 GRANT = re.search(r'const GRANT: &str = "(.*?)";', ALLOWANCES, re.S).group(1)
 RESERVE = re.search(r'db.prepare\("(INSERT INTO usage_reservations [^"\n]+)"\)', METERING).group(1)
 

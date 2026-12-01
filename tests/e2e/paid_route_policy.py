@@ -20,10 +20,18 @@ class AcceptanceApi(Protocol):
 @lru_cache(maxsize=4)
 def source_provider_origin(build: str) -> str:
     assert re.fullmatch(r"[0-9a-f]{40}", build), "an exact serving build is required"
-    source = subprocess.run(
-        ["git", "show", f"{build}:crates/agents-worker/src/provider_config.rs"],
-        cwd=ROOT, capture_output=True, text=True, check=True, timeout=15,
-    ).stdout
+    try:
+        source = subprocess.run(
+            ["git", "show", f"{build}:crates/agents-worker/src/provider_config.rs"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=15,
+        ).stdout
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 128:
+            raise
+        source = subprocess.run(
+            ["git", "show", f"{build}:legacy/crates/agents-worker/src/provider_config.rs"],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=15,
+        ).stdout
     selector = re.search(
         r"let\s*\(credential_protocol,\s*base_url,\s*api_key\)\s*=\s*match\s+model\.provider\s*\{",
         source,

@@ -8,7 +8,7 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
 
 
 def query(prefix: str) -> str:

@@ -207,6 +207,8 @@ async function consume(response, onEvent = () => {}) {
 
 function assertCanonical(events) {
   assert.equal(events[0].type, 'response.created');
+  assert.deepEqual(events[0].response.output, [], 'Creation retains its original output snapshot after the stream has completed');
+  assert.deepEqual(events.find(event => event.type === 'response.in_progress')?.response.output, [], 'Initial in-progress output does not acquire later streamed items');
   const id = events[0].response.id;
   let sequence = -1;
   const added = new Map();
@@ -331,8 +333,10 @@ export async function runNativeTypedToolFork(context) {
   const answerItem = suffix => ({ type: 'message', id: `upstream-${suffix}`, role: 'assistant', status: 'completed',
     content: [{ type: 'output_text', text: `typed-${suffix}`, annotations: [], logprobs: [] }] });
   const check = suffix => body => {
-    for (const returned of replies(suffix)) assert.ok(body.input.some(item => item.type === returned.type
+    for (const returned of replies(suffix)) assert.ok(body.input.some(item => item.type === 'function_call_output'
       && item.call_id === returned.call_id && item.output === returned.output));
+    for (const call of calls) assert.deepEqual(body.input.find(item => item.type === call.type && item.call_id === call.call_id), call,
+      'Native provider call history retains its original type, namespace, name and payload');
     assert.equal(body.input.filter(item => item.call_id === 'custom-call' && item.type === 'custom_tool_call').length, 1);
   };
   const scenario = await setup(context, 'typed-fork', [{ output: calls },

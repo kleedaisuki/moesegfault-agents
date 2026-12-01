@@ -1,6 +1,6 @@
 # magents CLI
 
-`magents` is the native Rust client. Start with `magents --help`; every subgroup and operation has its own help. Resource responses are JSON on stdout, assistant text streams to stdout, and session identifiers and failures go to stderr. Failures exit nonzero.
+`magents` is the native client. The [C# Native AOT build](../apps/magents/README.md) follows the command contract of the original Rust client used by the published v0.3.0 binaries. Start with `magents --help`; every subgroup and operation has its own help. Resource responses are JSON on stdout, assistant text streams to stdout, and session identifiers and failures go to stderr. Failures exit nonzero.
 
 ## First journey
 
@@ -51,7 +51,7 @@ magents agents publish downloaded.toml --agent AGENT_ID
 magents agents download AGENT_ID --output -
 ```
 
-Download projects only editable configuration into TOML: no account ID, server timestamps, revision, raw key or encrypted credential envelope. The credential **reference** is preserved, so a different account must choose one of its own credentials before publication. Tools and skills remain names resolved and pinned by the server, not exported executable registry definitions. Instructions themselves may be private user data; review a configuration before sharing it. The maintained [toml crate](https://docs.rs/toml/latest/toml/) handles serialization and Unicode/multiline escaping; the document is not assembled with string replacement.
+Download projects only editable configuration into TOML: no account ID, server timestamps, revision, raw key or encrypted credential envelope. The credential **reference** is preserved, so a different account must choose one of its own credentials before publication. Tools and skills remain names resolved and pinned by the server, not exported executable registry definitions. Instructions themselves may be private user data; review a configuration before sharing it. A TOML library handles serialization and Unicode/multiline escaping; the document is not assembled with string replacement.
 
 ## Conversations and workspace downloads
 
@@ -71,7 +71,7 @@ Workspace download requires a closed session with a clean committed checkpoint; 
 
 Single-file download fetches that same verified archive and selects one exact normalized, UTF-8 relative regular-file path below `data/`; callers use `src/main.rs`, not `data/src/main.rs`. It never unpacks a directory tree, resolves symlinks/hardlinks or writes an archive-supplied destination. Parent components, absolute/drive paths and non-normalized paths are rejected. Non-UTF-8 Linux names remain preserved in the full archive but are not addressable through the string-based single-file selector. The native decoder bounds zstd window, expanded bytes, raw tar header counts and extension sizes before the tar parser can allocate GNU extension payloads; PAX/sparse input is outside this daemon format and rejected. It consumes the complete archive and requires a final version-1 manifest whose selected-file size, type and SHA-256 agree with the extracted bytes; missing, malformed, nonfinal or incompatible metadata never publishes the selected file. Download transfers have a five-minute total deadline and are not automatically retried.
 
-All named output files refuse to overwrite existing files or links. Private temporary output is created beside its destination and only published after a successful transfer, checksum and applicable parsing; failure removes the temporary output and leaves no partial target. This uses maintained [tempfile no-clobber persistence](https://docs.rs/tempfile/latest/tempfile/struct.NamedTempFile.html#method.persist_noclobber), not an existence-check/overwrite race. `--output -` explicitly selects stdout; binary workspace output is refused on an interactive terminal. Existing local files are never replaced merely because a server supplies a filename.
+All named output files refuse to overwrite existing files or links. Private temporary output is created beside its destination and only published after a successful transfer, checksum and applicable parsing; failure removes the temporary output and leaves no partial target. Publication uses a no-overwrite filesystem operation, not an existence check followed by a replacement. `--output -` explicitly selects stdout; binary workspace output is refused on an interactive terminal. Existing local files are never replaced merely because a server supplies a filename.
 
 A legacy `magents run` calls `POST /v1/chat/completions` with the agent ID as `model` and optionally `x-agents-session`. Its response session header goes to stderr. The maintained `eventsource-stream` parser handles fragmented UTF-8 and SSE framing. Missing `[DONE]` is an error. After interruption, inspect the session rather than blindly replaying prompts. Steering appends new input without replacing pinned instructions. Automatic retries are not performed. The additive `responses` command family uses the separate Responses contract below; existing `run` behavior is not silently migrated.
 

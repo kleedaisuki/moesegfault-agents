@@ -12,7 +12,7 @@ import { createResponseJourneyFixture, createResponsesProviderFixture } from './
 import { assertCompletedResponse } from './responses-sdk.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const fixed = 'Fixed agent prefix must remain in every model context.';
 const targetPin = 'CONVERSATION-TARGET-PIN-月';
 const markers = ['conversation-seed-雪', 'conversation-first-星', 'conversation-second-月',

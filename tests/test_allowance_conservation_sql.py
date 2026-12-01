@@ -9,7 +9,7 @@ import threading
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/allowances.rs").read_text()
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/allowances.rs").read_text()
 GRANT = re.search(r'const GRANT: &str = "(.*?)";', SOURCE, re.S).group(1)
 REPLACE = re.search(r'const REPLACE: &str = "(.*?)";', SOURCE, re.S).group(1)
 

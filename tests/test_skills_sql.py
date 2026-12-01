@@ -8,7 +8,7 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/skills.rs").read_text(encoding="utf-8")
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/skills.rs").read_text(encoding="utf-8")
 SQL = re.findall(r'"((?:SELECT|INSERT|UPDATE|DELETE) [^"\n]+)"', SOURCE)
 
 

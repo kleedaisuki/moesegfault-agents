@@ -12,7 +12,7 @@ import { runProgrammaticTime, runProgrammaticMcp, runProgrammaticAdmissionFailur
 import { createMcpTransport } from './mcp-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 
 test('compiled Rust Worker: selected programmatic Session capability journeys', { timeout: 75000 }, async t => {
   const identity = createIdentityFixture();

@@ -22,7 +22,7 @@ add/replace/remove operation.
 
 The project's vendored official recipe is DeepSeek revision
 `935817c66f5d6e64838f419692545f06787e485f`, version 0.2.0; see
-[`VENDORED.md`](../third_party/deepseek-recipe/VENDORED.md).
+[`VENDORED.md`](../legacy/third_party/deepseek-recipe/VENDORED.md).
 
 | Mechanism | Evidence | Consequence |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ records without remaining the active Agent-policy authority.
 
 ## Existing implementation mechanisms worth reusing
 
-- [`tool_discovery.rs`](../crates/agents-worker/src/tool_discovery.rs) already has
+- [`tool_discovery.rs`](../legacy/crates/agents-worker/src/tool_discovery.rs) already has
   `INVOKE_ALIAS`, a generic `{tool, arguments}` provider envelope,
   `restore_item` for public name/namespace/inner-argument restoration, and
   `restore_event` buffering for incomplete provider envelopes. The
@@ -147,9 +147,9 @@ records without remaining the active Agent-policy authority.
   that declaration unchanged would still change the first system prompt on a
   catalog edit. Its conditional `has_invoker()` exposure likewise must not define
   the new always-present dispatcher interface.
-- [`session_configuration.rs`](../crates/agents-worker/src/session_configuration.rs)
+- [`session_configuration.rs`](../legacy/crates/agents-worker/src/session_configuration.rs)
   already supplies safe-boundary adoption and issued-effect recovery.
-  [`tool_rendering.rs`](../crates/agents-worker/src/tool_rendering.rs) centralizes
+  [`tool_rendering.rs`](../legacy/crates/agents-worker/src/tool_rendering.rs) centralizes
   private alias rendering/choice policy. Preserve caller-local tools and hosted,
   MCP and programmatic ownership; do not accidentally turn a client callback into
   a server effect when logical names collide.

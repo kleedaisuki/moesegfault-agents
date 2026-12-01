@@ -1,6 +1,6 @@
 # Rust Durable Object workspace bridge
 
-The session Durable Object owns a single Cloudflare Container. `crates/agents-worker/src/workspace.rs` connects the session harness to the credential-isolated daemon described in [workspace.md](workspace.md). The DO caller must serialize workspace startup, execution, checkpoint, and release. Explicit cancellation is allowed to run while execution is pending.
+The session Durable Object owns a single Cloudflare Container. `legacy/crates/agents-worker/src/workspace.rs` connects the session harness to the credential-isolated daemon described in [workspace.md](workspace.md). The DO caller must serialize workspace startup, execution, checkpoint, and release. Explicit cancellation is allowed to run while execution is pending.
 
 ## Ownership and lifecycle
 

@@ -1,0 +1,87 @@
+{
+  "environment": "Local Miniflare/workerd; wall-clock measurements; no outbound provider traffic",
+  "engine": "tokenizers-wasm@1.0.0-rc.3",
+  "final_integration": {
+    "cold_ms": 2388,
+    "warm_110005_tokens_ms": 18,
+    "retrieval_57000_bytes_25_chunks_ms": 57
+  },
+  "comparison": {
+    "javascript_cold_ms": 566,
+    "javascript_warm_110005_tokens_ms": 571,
+    "javascript_unique_512_chunks_ms": 17970,
+    "wasm_unique_512_chunks_ms": 1383
+  },
+  "full_unique_16mib": {
+    "bytes": 16777216,
+    "chunks": 8947,
+    "max_chunk_bytes": 3750,
+    "elapsed_ms": 16551,
+    "wasm_linear_memory_bytes": 68616192,
+    "max_observed_total_memory_bytes": 109787790,
+    "inspector_samples": 4,
+    "separator": "literal backslash+n (original synthetic engine-selection workload)"
+  },
+  "repeated_16mib": {
+    "bytes": 16777216,
+    "chunks": 7358,
+    "javascript_ms": 6381,
+    "original_rust_native_release_ms": 232466,
+    "separator": "literal backslash+n"
+  },
+  "qualifications": [
+    "Original Rust reference is native host, not deployed Worker WASM.",
+    "Inspector samples do not establish a hosted enforced 128MiB peak-memory bound.",
+    "WASM memory is additional to inspector backingStorageSize.",
+    "Raw input buffer retained during full workerd workloads."
+  ],
+  "reproduce": "LARGE_RETRIEVAL=1 LARGE_RETRIEVAL_UNIQUE=1 node --test tests/worker-typescript/large-retrieval.test.mjs",
+  "actual_lf_storage_pattern": {
+    "event": "retrieval.native.large.benchmark",
+    "storage_pattern": true,
+    "engine": "tokenizers-wasm@1.0.0-rc.3",
+    "runtime": "actual workerd with inspector sampling (not an enforced production-limit assertion)",
+    "wasm_linear_memory_bytes": 68616192,
+    "unique_lines": false,
+    "source_buffer_bytes": 16777216,
+    "text_bytes": 16777216,
+    "chunks": 7121,
+    "first_start": 0,
+    "last_end": 16777216,
+    "max_chunk_bytes": 4637,
+    "elapsed_ms": 4574,
+    "memory": {
+      "samples": 4,
+      "max_used_heap_bytes": 25099336,
+      "max_total_heap_bytes": 37965824,
+      "max_backing_storage_bytes": 18874506,
+      "max_observed_heap_plus_backing_bytes": 44357658,
+      "max_embedder_heap_bytes": 515872,
+      "max_observed_including_wasm_bytes": 112973850
+    }
+  },
+  "actual_lf_unique_records": {
+    "event": "retrieval.native.large.benchmark",
+    "storage_pattern": false,
+    "engine": "tokenizers-wasm@1.0.0-rc.3",
+    "runtime": "actual workerd with inspector sampling (not an enforced production-limit assertion)",
+    "wasm_linear_memory_bytes": 68616192,
+    "unique_lines": true,
+    "source_buffer_bytes": 16777216,
+    "text_bytes": 16777216,
+    "chunks": 8947,
+    "first_start": 0,
+    "last_end": 16777216,
+    "max_chunk_bytes": 3750,
+    "elapsed_ms": 16820,
+    "memory": {
+      "samples": 4,
+      "max_used_heap_bytes": 35760596,
+      "max_total_heap_bytes": 48189440,
+      "max_backing_storage_bytes": 26752682,
+      "max_observed_heap_plus_backing_bytes": 62837678,
+      "max_embedder_heap_bytes": 515872,
+      "max_observed_including_wasm_bytes": 131453870
+    }
+  }
+}

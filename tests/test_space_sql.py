@@ -12,8 +12,8 @@ import time
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
-REGISTRY: str = (ROOT / "crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/space.rs").read_text(encoding="utf-8")
+REGISTRY: str = (ROOT / "legacy/crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
 
 
 def query(prefix: str, source: str = SOURCE) -> str:
@@ -39,7 +39,7 @@ class SpaceCapacityTests(unittest.TestCase):
         for owner in ("a", "b"):
             self.db.execute("INSERT INTO accounts VALUES(?,?,?,0,0)", (owner, "issuer", owner))
             self.db.execute("INSERT INTO agents VALUES(?,?,?,'{}',0,0,NULL)", (f"agent-{owner}", owner, "test"))
-            self.db.execute("INSERT INTO sessions VALUES(?,?,?,?,'closed','{}','pin',0,0,NULL,NULL,NULL)",
+            self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES(?,?,?,?,'closed','{}','pin',0,0)",
                             (f"session-{owner}", owner, f"agent-{owner}", f"do-{owner}"))
             self.db.execute("INSERT INTO spaces VALUES(?,?,'Space',0,0)", (f"space-{owner}", owner))
 
@@ -66,7 +66,7 @@ class SpaceCapacityTests(unittest.TestCase):
     def admit(self, identity: str, size: int, limit: int, *, files: int = 100, owner: str = "a") -> bool:
         row: sqlite3.Row | None = self.db.execute(ADMIT, (
             identity, owner, f"space-{owner}", identity, "user_data", "application/octet-stream",
-            f"file/{identity}", str(size), "cd" * 32, f"upload:{identity}", "0", str(limit), str(files), None,
+            f"file/{identity}", str(size), "cd" * 32, f"upload:{identity}", "0", str(limit), str(files), None, "0",
         )).fetchone()
         return row is not None
 

@@ -79,7 +79,7 @@ file marker after warm execution and restore, not a model's remembered answer.
 
 ### Authoritative authentication without write amplification
 
-`crates/agents-worker/src/auth.rs` keeps every API-key revocation check in D1.
+`legacy/crates/agents-worker/src/auth.rs` keeps every API-key revocation check in D1.
 Only the informational `last_used_at` field is now coarsened to five minutes.
 The read returns both the owner and last-use timestamp; most requests skip the
 second awaited write. The conditional update rechecks revocation and timestamp,

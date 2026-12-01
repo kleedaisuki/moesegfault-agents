@@ -1,0 +1,1196 @@
+{
+  "reference": "tokenizers==0.23.2 Python binding (Rust tokenizer)",
+  "tokenizer_sha256": "81f64d1248a68ce3663e07ab3ee48b851e5df0e32d27cb98e4c9a268151e8d99",
+  "added_tokens": false,
+  "api_calls": 0,
+  "fixtures": [
+    {
+      "text": "",
+      "tokens": 0
+    },
+    {
+      "text": "a",
+      "tokens": 1
+    },
+    {
+      "text": "foo",
+      "tokens": 1
+    },
+    {
+      "text": "1234567",
+      "tokens": 3
+    },
+    {
+      "text": "123.456e-07",
+      "tokens": 6
+    },
+    {
+      "text": "世界",
+      "tokens": 1
+    },
+    {
+      "text": "かな",
+      "tokens": 1
+    },
+    {
+      "text": "カナ",
+      "tokens": 2
+    },
+    {
+      "text": "한글",
+      "tokens": 2
+    },
+    {
+      "text": "é",
+      "tokens": 1
+    },
+    {
+      "text": "é",
+      "tokens": 2
+    },
+    {
+      "text": " ",
+      "tokens": 1
+    },
+    {
+      "text": " ",
+      "tokens": 1
+    },
+    {
+      "text": "\r\n",
+      "tokens": 2
+    },
+    {
+      "text": "\t",
+      "tokens": 1
+    },
+    {
+      "text": "  ",
+      "tokens": 1
+    },
+    {
+      "text": "!hello",
+      "tokens": 2
+    },
+    {
+      "text": "@foo",
+      "tokens": 2
+    },
+    {
+      "text": "🙂",
+      "tokens": 2
+    },
+    {
+      "text": "👩‍💻",
+      "tokens": 5
+    },
+    {
+      "text": "𐍈",
+      "tokens": 3
+    },
+    {
+      "text": "१२३४५६७",
+      "tokens": 7
+    },
+    {
+      "text": "\u0000",
+      "tokens": 1
+    },
+    {
+      "text": "<｜Assistant｜>",
+      "tokens": 5
+    },
+    {
+      "text": "<think>",
+      "tokens": 3
+    },
+    {
+      "text": "</think>",
+      "tokens": 3
+    },
+    {
+      "text": "｜DSML｜",
+      "tokens": 4
+    },
+    {
+      "text": "<｜image｜>",
+      "tokens": 5
+    },
+    {
+      "text": "aa",
+      "tokens": 1
+    },
+    {
+      "text": "afoo",
+      "tokens": 2
+    },
+    {
+      "text": "a1234567",
+      "tokens": 4
+    },
+    {
+      "text": "a123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": "a世界",
+      "tokens": 2
+    },
+    {
+      "text": "aかな",
+      "tokens": 2
+    },
+    {
+      "text": "aカナ",
+      "tokens": 3
+    },
+    {
+      "text": "a한글",
+      "tokens": 3
+    },
+    {
+      "text": "aé",
+      "tokens": 2
+    },
+    {
+      "text": "aé",
+      "tokens": 2
+    },
+    {
+      "text": "a ",
+      "tokens": 2
+    },
+    {
+      "text": "a ",
+      "tokens": 2
+    },
+    {
+      "text": "a\r\n",
+      "tokens": 3
+    },
+    {
+      "text": "fooa",
+      "tokens": 2
+    },
+    {
+      "text": "foofoo",
+      "tokens": 3
+    },
+    {
+      "text": "foo1234567",
+      "tokens": 4
+    },
+    {
+      "text": "foo123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": "foo世界",
+      "tokens": 2
+    },
+    {
+      "text": "fooかな",
+      "tokens": 2
+    },
+    {
+      "text": "fooカナ",
+      "tokens": 3
+    },
+    {
+      "text": "foo한글",
+      "tokens": 3
+    },
+    {
+      "text": "fooé",
+      "tokens": 2
+    },
+    {
+      "text": "fooé",
+      "tokens": 3
+    },
+    {
+      "text": "foo ",
+      "tokens": 2
+    },
+    {
+      "text": "foo ",
+      "tokens": 2
+    },
+    {
+      "text": "foo\r\n",
+      "tokens": 3
+    },
+    {
+      "text": "1234567a",
+      "tokens": 4
+    },
+    {
+      "text": "1234567foo",
+      "tokens": 4
+    },
+    {
+      "text": "12345671234567",
+      "tokens": 5
+    },
+    {
+      "text": "1234567123.456e-07",
+      "tokens": 9
+    },
+    {
+      "text": "1234567世界",
+      "tokens": 4
+    },
+    {
+      "text": "1234567かな",
+      "tokens": 4
+    },
+    {
+      "text": "1234567カナ",
+      "tokens": 5
+    },
+    {
+      "text": "1234567한글",
+      "tokens": 5
+    },
+    {
+      "text": "1234567é",
+      "tokens": 4
+    },
+    {
+      "text": "1234567é",
+      "tokens": 5
+    },
+    {
+      "text": "1234567 ",
+      "tokens": 4
+    },
+    {
+      "text": "1234567 ",
+      "tokens": 4
+    },
+    {
+      "text": "1234567\r\n",
+      "tokens": 5
+    },
+    {
+      "text": "123.456e-07a",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-07foo",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-071234567",
+      "tokens": 8
+    },
+    {
+      "text": "123.456e-07123.456e-07",
+      "tokens": 12
+    },
+    {
+      "text": "123.456e-07世界",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-07かな",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-07カナ",
+      "tokens": 8
+    },
+    {
+      "text": "123.456e-07한글",
+      "tokens": 8
+    },
+    {
+      "text": "123.456e-07é",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-07é",
+      "tokens": 8
+    },
+    {
+      "text": "123.456e-07 ",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-07 ",
+      "tokens": 7
+    },
+    {
+      "text": "123.456e-07\r\n",
+      "tokens": 8
+    },
+    {
+      "text": "世界a",
+      "tokens": 2
+    },
+    {
+      "text": "世界foo",
+      "tokens": 2
+    },
+    {
+      "text": "世界1234567",
+      "tokens": 4
+    },
+    {
+      "text": "世界123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": "世界世界",
+      "tokens": 2
+    },
+    {
+      "text": "世界かな",
+      "tokens": 2
+    },
+    {
+      "text": "世界カナ",
+      "tokens": 3
+    },
+    {
+      "text": "世界한글",
+      "tokens": 3
+    },
+    {
+      "text": "世界é",
+      "tokens": 2
+    },
+    {
+      "text": "世界é",
+      "tokens": 3
+    },
+    {
+      "text": "世界 ",
+      "tokens": 2
+    },
+    {
+      "text": "世界 ",
+      "tokens": 2
+    },
+    {
+      "text": "世界\r\n",
+      "tokens": 3
+    },
+    {
+      "text": "かなa",
+      "tokens": 2
+    },
+    {
+      "text": "かなfoo",
+      "tokens": 2
+    },
+    {
+      "text": "かな1234567",
+      "tokens": 4
+    },
+    {
+      "text": "かな123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": "かな世界",
+      "tokens": 2
+    },
+    {
+      "text": "かなかな",
+      "tokens": 2
+    },
+    {
+      "text": "かなカナ",
+      "tokens": 3
+    },
+    {
+      "text": "かな한글",
+      "tokens": 3
+    },
+    {
+      "text": "かなé",
+      "tokens": 2
+    },
+    {
+      "text": "かなé",
+      "tokens": 3
+    },
+    {
+      "text": "かな ",
+      "tokens": 2
+    },
+    {
+      "text": "かな ",
+      "tokens": 2
+    },
+    {
+      "text": "かな\r\n",
+      "tokens": 3
+    },
+    {
+      "text": "カナa",
+      "tokens": 3
+    },
+    {
+      "text": "カナfoo",
+      "tokens": 3
+    },
+    {
+      "text": "カナ1234567",
+      "tokens": 5
+    },
+    {
+      "text": "カナ123.456e-07",
+      "tokens": 8
+    },
+    {
+      "text": "カナ世界",
+      "tokens": 3
+    },
+    {
+      "text": "カナかな",
+      "tokens": 3
+    },
+    {
+      "text": "カナカナ",
+      "tokens": 4
+    },
+    {
+      "text": "カナ한글",
+      "tokens": 4
+    },
+    {
+      "text": "カナé",
+      "tokens": 3
+    },
+    {
+      "text": "カナé",
+      "tokens": 4
+    },
+    {
+      "text": "カナ ",
+      "tokens": 3
+    },
+    {
+      "text": "カナ ",
+      "tokens": 3
+    },
+    {
+      "text": "カナ\r\n",
+      "tokens": 4
+    },
+    {
+      "text": "한글a",
+      "tokens": 3
+    },
+    {
+      "text": "한글foo",
+      "tokens": 3
+    },
+    {
+      "text": "한글1234567",
+      "tokens": 5
+    },
+    {
+      "text": "한글123.456e-07",
+      "tokens": 8
+    },
+    {
+      "text": "한글世界",
+      "tokens": 3
+    },
+    {
+      "text": "한글かな",
+      "tokens": 3
+    },
+    {
+      "text": "한글カナ",
+      "tokens": 4
+    },
+    {
+      "text": "한글한글",
+      "tokens": 4
+    },
+    {
+      "text": "한글é",
+      "tokens": 3
+    },
+    {
+      "text": "한글é",
+      "tokens": 4
+    },
+    {
+      "text": "한글 ",
+      "tokens": 3
+    },
+    {
+      "text": "한글 ",
+      "tokens": 3
+    },
+    {
+      "text": "한글\r\n",
+      "tokens": 4
+    },
+    {
+      "text": "éa",
+      "tokens": 2
+    },
+    {
+      "text": "éfoo",
+      "tokens": 2
+    },
+    {
+      "text": "é1234567",
+      "tokens": 4
+    },
+    {
+      "text": "é123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": "é世界",
+      "tokens": 2
+    },
+    {
+      "text": "éかな",
+      "tokens": 2
+    },
+    {
+      "text": "éカナ",
+      "tokens": 3
+    },
+    {
+      "text": "é한글",
+      "tokens": 3
+    },
+    {
+      "text": "éé",
+      "tokens": 2
+    },
+    {
+      "text": "éé",
+      "tokens": 2
+    },
+    {
+      "text": "é ",
+      "tokens": 2
+    },
+    {
+      "text": "é ",
+      "tokens": 2
+    },
+    {
+      "text": "é\r\n",
+      "tokens": 3
+    },
+    {
+      "text": "éa",
+      "tokens": 3
+    },
+    {
+      "text": "éfoo",
+      "tokens": 3
+    },
+    {
+      "text": "é1234567",
+      "tokens": 5
+    },
+    {
+      "text": "é123.456e-07",
+      "tokens": 8
+    },
+    {
+      "text": "é世界",
+      "tokens": 3
+    },
+    {
+      "text": "éかな",
+      "tokens": 3
+    },
+    {
+      "text": "éカナ",
+      "tokens": 4
+    },
+    {
+      "text": "é한글",
+      "tokens": 4
+    },
+    {
+      "text": "éé",
+      "tokens": 3
+    },
+    {
+      "text": "éé",
+      "tokens": 4
+    },
+    {
+      "text": "é ",
+      "tokens": 3
+    },
+    {
+      "text": "é ",
+      "tokens": 3
+    },
+    {
+      "text": "é\r\n",
+      "tokens": 4
+    },
+    {
+      "text": " a",
+      "tokens": 2
+    },
+    {
+      "text": " foo",
+      "tokens": 2
+    },
+    {
+      "text": " 1234567",
+      "tokens": 4
+    },
+    {
+      "text": " 123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": " 世界",
+      "tokens": 2
+    },
+    {
+      "text": " かな",
+      "tokens": 2
+    },
+    {
+      "text": " カナ",
+      "tokens": 3
+    },
+    {
+      "text": " 한글",
+      "tokens": 3
+    },
+    {
+      "text": " é",
+      "tokens": 2
+    },
+    {
+      "text": " é",
+      "tokens": 3
+    },
+    {
+      "text": "  ",
+      "tokens": 1
+    },
+    {
+      "text": "  ",
+      "tokens": 2
+    },
+    {
+      "text": " \r\n",
+      "tokens": 3
+    },
+    {
+      "text": " a",
+      "tokens": 2
+    },
+    {
+      "text": " foo",
+      "tokens": 2
+    },
+    {
+      "text": " 1234567",
+      "tokens": 4
+    },
+    {
+      "text": " 123.456e-07",
+      "tokens": 7
+    },
+    {
+      "text": " 世界",
+      "tokens": 2
+    },
+    {
+      "text": " かな",
+      "tokens": 2
+    },
+    {
+      "text": " カナ",
+      "tokens": 3
+    },
+    {
+      "text": " 한글",
+      "tokens": 3
+    },
+    {
+      "text": " é",
+      "tokens": 2
+    },
+    {
+      "text": " é",
+      "tokens": 3
+    },
+    {
+      "text": "  ",
+      "tokens": 2
+    },
+    {
+      "text": "  ",
+      "tokens": 2
+    },
+    {
+      "text": " \r\n",
+      "tokens": 3
+    },
+    {
+      "text": "\r\na",
+      "tokens": 3
+    },
+    {
+      "text": "\r\nfoo",
+      "tokens": 3
+    },
+    {
+      "text": "\r\n1234567",
+      "tokens": 5
+    },
+    {
+      "text": "\r\n123.456e-07",
+      "tokens": 8
+    },
+    {
+      "text": "\r\n世界",
+      "tokens": 3
+    },
+    {
+      "text": "\r\nかな",
+      "tokens": 3
+    },
+    {
+      "text": "\r\nカナ",
+      "tokens": 4
+    },
+    {
+      "text": "\r\n한글",
+      "tokens": 4
+    },
+    {
+      "text": "\r\né",
+      "tokens": 3
+    },
+    {
+      "text": "\r\né",
+      "tokens": 4
+    },
+    {
+      "text": "\r\n ",
+      "tokens": 3
+    },
+    {
+      "text": "\r\n ",
+      "tokens": 3
+    },
+    {
+      "text": "\r\n\r\n",
+      "tokens": 4
+    },
+    {
+      "text": "afoo123.456e-07\u0000\t\r\n<think>\t<｜image｜>\t한글\t!hello123.456e-07<think><think>｜DSML｜<think> é\u0000१२३४५६७é",
+      "tokens": 57
+    },
+    {
+      "text": "é@foo</think>世界a\r\n\u0000aé@foo👩‍💻\u0000</think>\r\n\u0000世界1234567123.456e-07123.456e-07𐍈   १२३४५६७<｜image｜>\t🙂",
+      "tokens": 63
+    },
+    {
+      "text": "é@foo\r\n  世界｜DSML｜<think>\r\n<｜image｜>1234567a foo123.456e-07<｜image｜>｜DSML｜a<｜Assistant｜></think></think>🙂🙂\tカナ𐍈𐍈  ｜DSML｜𐍈한글",
+      "tokens": 77
+    },
+    {
+      "text": "foo  \u0000한글 한글 é!helloカナ👩‍💻🙂<｜image｜> 👩‍💻👩‍💻foo",
+      "tokens": 39
+    },
+    {
+      "text": "é\t\u00001234567 한글🙂  \r\nかなfoo\t\r\n\u0000१२३४५६७é한글 🙂 \tカナ\u0000カナ한글｜DSML｜<｜image｜> カナ\r\nfooa𐍈",
+      "tokens": 63
+    },
+    {
+      "text": "🙂  <think><｜image｜>12345671234567१२३४५६७カナ\t 123.456e-07a <｜Assistant｜>a<｜Assistant｜> foo👩‍💻éfoo  fooかなカナ<｜Assistant｜>@foo</think>👩‍💻👩‍💻१२३४५६७<think>𐍈\t",
+      "tokens": 94
+    },
+    {
+      "text": "1234567  aé<think>!hello!hello𐍈\r\n</think>かな世界カナ१२३४५६७</think>かなかな  @foo é</think>\r\n",
+      "tokens": 47
+    },
+    {
+      "text": "<think>𐍈\t<｜image｜>éa1234567𐍈foo </think>カナ1234567é｜DSML｜a𐍈\u0000👩‍💻｜DSML｜1234567 foo</think><think>𐍈",
+      "tokens": 64
+    },
+    {
+      "text": "  @foo 世界\t123.456e-07 \r\n\r\n世界🙂",
+      "tokens": 20
+    },
+    {
+      "text": "<think></think>\u0000<｜Assistant｜>\t世界  <｜Assistant｜>@foo<｜image｜>｜DSML｜१२३४५६७👩‍💻👩‍💻𐍈\t👩‍💻<｜image｜>𐍈foo カナ 👩‍💻👩‍💻a世界foo1234567</think>\t<｜image｜>foo",
+      "tokens": 96
+    },
+    {
+      "text": "1234567<｜Assistant｜></think>\r\n世界",
+      "tokens": 13
+    },
+    {
+      "text": "fooa世界カナa🙂1234567  <think>fooかな\t123.456e-07<think>\u00001234567\t<｜image｜>世界foo\r\n 👩‍💻世界｜DSML｜é\r\n👩‍💻｜DSML｜",
+      "tokens": 65
+    },
+    {
+      "text": "1234567१२३४५६७foo｜DSML｜!hello<｜image｜>🙂世界foo</think>1234567    é123.456e-071234567 한글<｜Assistant｜>  🙂かな@foo",
+      "tokens": 58
+    },
+    {
+      "text": "かなfoo<｜Assistant｜>\r\n👩‍💻!hello<｜Assistant｜>｜DSML｜@foo!hello世界\r\n𐍈 ｜DSML｜  <｜Assistant｜>カナfoo<｜image｜>👩‍💻१२३४५६७é｜DSML｜a𐍈123.456e-07१२३४५६७  \t@foo123.456e-071234567",
+      "tokens": 101
+    },
+    {
+      "text": "\tカナ",
+      "tokens": 3
+    },
+    {
+      "text": "  @foofoo世界かな 🙂𐍈</think>@foo<｜image｜>foo",
+      "tokens": 24
+    },
+    {
+      "text": "한글@foo\t𐍈👩‍💻<｜Assistant｜> \tfoo𐍈1234567\r\n<｜Assistant｜><｜image｜>🙂｜DSML｜かな<｜Assistant｜>é\r\né १२३४५६७",
+      "tokens": 62
+    },
+    {
+      "text": "foo👩‍💻 @foo",
+      "tokens": 9
+    },
+    {
+      "text": "\t<｜image｜>१२३४५६७<｜Assistant｜>é<｜Assistant｜>",
+      "tokens": 24
+    },
+    {
+      "text": " @foo foo1234567かな 123.456e-07👩‍💻 !hello é@foo\taa",
+      "tokens": 30
+    },
+    {
+      "text": "foo世界世界a@foo\té१२३४५६७\u0000<｜image｜>123.456e-07\u0000<｜Assistant｜>👩‍💻é\t  世界カナ@foo",
+      "tokens": 45
+    },
+    {
+      "text": "</think>!hello\r\n\r\nカナ｜DSML｜<think><｜image｜> カナ\t한글\r\n𐍈\r\n\u0000  \r\n</think>aéé!hello𐍈",
+      "tokens": 50
+    },
+    {
+      "text": "@foo<｜Assistant｜>🙂한글\r\na🙂👩‍💻éカナ    カナ  @foo\t१२३४५६७123.456e-07カナé१२३४५६७🙂 é한글",
+      "tokens": 65
+    },
+    {
+      "text": "1234567éa𐍈   ",
+      "tokens": 10
+    },
+    {
+      "text": "かな 👩‍💻  é१२३४५६७é1234567한글𐍈1234567👩‍💻カナ🙂｜DSML｜fooかな 🙂",
+      "tokens": 48
+    },
+    {
+      "text": "<think>é🙂१२३४५६७<think><｜image｜>  🙂<｜image｜>  ｜DSML｜ 123.456e-07<｜image｜><think>한글",
+      "tokens": 50
+    },
+    {
+      "text": "!helloé𐍈<｜Assistant｜>१२३४५६७ 👩‍💻é🙂<｜Assistant｜>\t한글🙂१२३४५६७!hello🙂\u0000世界१२३४५६७ \t世界!hello🙂<｜Assistant｜>𐍈!hello@fooé",
+      "tokens": 77
+    },
+    {
+      "text": "\t<｜image｜>!helloéかな<｜Assistant｜>𐍈𐍈\u0000é\r\nかな<｜Assistant｜>世界｜DSML｜१२३४५६७世界 é｜DSML｜한글<｜image｜><think>@foo\t123.456e-07🙂\r\n a𐍈1234567한글<｜Assistant｜>カナ 👩‍💻!hello𐍈",
+      "tokens": 103
+    },
+    {
+      "text": "かなfooé<｜image｜>カナ  🙂  a@foo",
+      "tokens": 19
+    },
+    {
+      "text": "👩‍💻@foo𐍈",
+      "tokens": 10
+    },
+    {
+      "text": "  \r\n\r\n  <｜Assistant｜>1234567世界1234567 </think>カナ\r\n\u0000foo世界\u0000<｜image｜>世界カナ𐍈é१२३४५६७a1234567foo\t1234567𐍈한글𐍈👩‍💻<think>1234567\r\n éかな\t",
+      "tokens": 84
+    },
+    {
+      "text": "  a\u0000  \u0000\r\n🙂<｜Assistant｜><｜image｜>  </think>  123.456e-071234567 かな",
+      "tokens": 34
+    },
+    {
+      "text": "カナfoo𐍈१२३४५६७१२३४५६७\r\n<think>한글 ééé世界 é123.456e-07<｜Assistant｜>a  한글\t१२३४५६७@foo  𐍈",
+      "tokens": 64
+    },
+    {
+      "text": "<｜image｜>!hello a 1234567👩‍💻｜DSML｜१२३४५६७  𐍈｜DSML｜🙂aかなfoo \u0000한글 カナ@foo१२३४५६७\r\n𐍈<｜image｜>",
+      "tokens": 69
+    },
+    {
+      "text": "१२३४५६७a\r\n1234567カナ1234567  かな한글<｜image｜>\r\nかな@foo 𐍈カナé\t",
+      "tokens": 42
+    },
+    {
+      "text": "｜DSML｜世界\r\n한글foo｜DSML｜\u0000foo한글1234567\u0000 123.456e-07é한글१२३४५६७かな@foo12345671234567é1234567\r\né123.456e-07世界foo世界<｜image｜>123.456e-07a <think>1234567a१२३४५६७",
+      "tokens": 92
+    },
+    {
+      "text": "<｜image｜>👩‍💻🙂",
+      "tokens": 12
+    },
+    {
+      "text": "१२३४५६७한글",
+      "tokens": 9
+    },
+    {
+      "text": "カナ1234567foofoo\r\n 123.456e-07 👩‍💻  १२३४५६७\u0000  <｜image｜>カナ  \té한글1234567ééé1234567かな\r\n世界foo1234567éé",
+      "tokens": 67
+    },
+    {
+      "text": "\r\né</think>",
+      "tokens": 6
+    },
+    {
+      "text": "かなa१२३४५६७𐍈 1234567한글१२३४५६७é\r\n!hello<think>é1234567é aé 1234567\u0000｜DSML｜!hellofoo\r\n",
+      "tokens": 59
+    },
+    {
+      "text": "｜DSML｜éfoo ",
+      "tokens": 8
+    },
+    {
+      "text": "१२३४५६७१२३४५६७👩‍💻🙂<｜Assistant｜>👩‍💻👩‍💻!helloカナ१२३४५६७<think></think>\u0000<think>한글カナfoo｜DSML｜1234567a🙂𐍈｜DSML｜かな<think>\té\t",
+      "tokens": 85
+    },
+    {
+      "text": "\u0000é🙂かな</think>한글<think> 123.456e-07१२३४५६७é\r\n🙂é\t｜DSML｜१२३४५६७1234567  <｜image｜>\u0000𐍈",
+      "tokens": 59
+    },
+    {
+      "text": "1234567</think>@foo한글!hello@foo👩‍💻｜DSML｜\u0000<think>foo\t｜DSML｜é<think>世界 世界é1234567\u0000<think>123.456e-07 <think>",
+      "tokens": 60
+    },
+    {
+      "text": "१२३४५६७@foo é🙂afoo<｜image｜>カナ👩‍💻カナ\t🙂𐍈かな🙂한글カナéfoo\t!hello१२३४५६७｜DSML｜𐍈</think>𐍈👩‍💻한글カナ｜DSML｜</think>  한글<｜image｜>@foo한글世界",
+      "tokens": 98
+    },
+    {
+      "text": "한글123.456e-07!hello🙂한글<｜Assistant｜>",
+      "tokens": 19
+    },
+    {
+      "text": "</think></think>👩‍💻🙂",
+      "tokens": 12
+    },
+    {
+      "text": "🙂𐍈\t  \r\n१२३४५६७@foo👩‍💻!helloカナ\u0000👩‍💻<｜image｜>foo世界a१२३४५६७",
+      "tokens": 47
+    },
+    {
+      "text": "<｜Assistant｜>@foo  1234567!hello🙂\u0000<｜Assistant｜>𐍈!hello世界世界<think>é世界\r\n世界   <｜Assistant｜>  </think><｜Assistant｜>한글 \r\n  <think>世界\t1234567foo१२३४५६७世界@foo<｜image｜>१२३४५६७",
+      "tokens": 89
+    },
+    {
+      "text": "@foo  \u0000  123.456e-07123.456e-07カナ𐍈१२३४५६७   \tカナ\u0000</think>\t\u0000é<think> foo\t한글",
+      "tokens": 51
+    },
+    {
+      "text": "世界</think>世界é👩‍💻\u0000éa한글かなかな世界｜DSML｜\tカナéé\u0000\u0000fooé  123.456e-07🙂१२३४५६७é👩‍💻é𐍈👩‍💻123.456e-07 カナ<｜image｜>foo<think>",
+      "tokens": 83
+    },
+    {
+      "text": "<｜Assistant｜>かなfoo",
+      "tokens": 7
+    },
+    {
+      "text": "</think>a é👩‍💻१२३४५६७१२३४५६७१२३४५६७<think><｜image｜>",
+      "tokens": 39
+    },
+    {
+      "text": "a한글\r\n@foo!hello\r\né \t</think>",
+      "tokens": 17
+    },
+    {
+      "text": "1234567  </think>@foo｜DSML｜123.456e-07カナ",
+      "tokens": 21
+    },
+    {
+      "text": " <think>かなé𐍈\u0000é かなé<｜image｜>a🙂१२३४५६७<think></think>カナかなa\r\n!helloカナ｜DSML｜かな\u0000\u0000\u0000éかな",
+      "tokens": 56
+    },
+    {
+      "text": "@foo｜DSML｜  👩‍💻",
+      "tokens": 12
+    },
+    {
+      "text": "世界世界 \t</think></think>@foo!hello  한글かな<think>かな한글é!hello🙂한글\r\nカナ<｜Assistant｜>foo🙂१२३४५६७かな\t𐍈かなカナ한글",
+      "tokens": 59
+    },
+    {
+      "text": "\u0000｜DSML｜カナ カナ👩‍💻é ",
+      "tokens": 18
+    },
+    {
+      "text": "\t@foo<｜image｜>한글\tカナ1234567👩‍💻かなéa<think>é!hello𐍈fooé",
+      "tokens": 36
+    },
+    {
+      "text": "カナé👩‍💻｜DSML｜@foo\t   \r\n 👩‍💻\r\n",
+      "tokens": 28
+    },
+    {
+      "text": "世界 @fooかなa</think>\r\né<｜Assistant｜><｜image｜>カナ    @foo<think>@foo१२३४५६७한글한글<｜image｜> ｜DSML｜ 1234567🙂한글<｜Assistant｜>!helloé🙂\u0000éé𐍈<｜image｜>한글1234567123.456e-07\u0000",
+      "tokens": 93
+    },
+    {
+      "text": "𐍈한글カナ𐍈",
+      "tokens": 10
+    },
+    {
+      "text": "a｜DSML｜@foo   <｜Assistant｜>éかな｜DSML｜   !hello!hello｜DSML｜\r\n</think>｜DSML｜  \r\n éaé👩‍💻!hello1234567 한글",
+      "tokens": 59
+    },
+    {
+      "text": "१२३४५६७123.456e-07123.456e-07",
+      "tokens": 20
+    },
+    {
+      "text": "｜DSML｜\u0000<｜Assistant｜>𐍈१२३४५६७123.456e-07かな",
+      "tokens": 28
+    },
+    {
+      "text": "\r\n<think>1234567a@foo!helloa</think>世界𐍈𐍈1234567かな<｜image｜>カナ\t<｜Assistant｜>1234567한글१२३४५६७\t!hello!hello</think>1234567かな1234567१२३४५६७世界\t\u0000한글👩‍💻👩‍💻🙂<｜Assistant｜>@foo",
+      "tokens": 99
+    },
+    {
+      "text": "<｜Assistant｜>1234567123.456e-07fooかな\u0000\u0000",
+      "tokens": 18
+    },
+    {
+      "text": "<｜image｜>\r\n१२३४५६७\r\n世界𐍈\u0000<｜image｜></think><｜Assistant｜>  \u0000<｜image｜>👩‍💻\u0000123.456e-07한글\r\n👩‍💻カナ123.456e-07世界かなかな<think>१२३४५६७\u0000<｜image｜>1234567@fooé🙂!hellofoo𐍈<｜Assistant｜>",
+      "tokens": 108
+    },
+    {
+      "text": " <｜image｜></think> !hello<think> \r\n@fooカナfoo🙂かな\r\n<｜image｜>foo1234567 1234567@fooカナ<｜Assistant｜>!hello｜DSML｜<｜Assistant｜>éfoo",
+      "tokens": 63
+    },
+    {
+      "text": "<｜image｜> @foo",
+      "tokens": 8
+    },
+    {
+      "text": "<｜image｜>foo\t  🙂 !hello🙂@foo!hello<｜Assistant｜>123.456e-07१२३४५६७a한글123.456e-07éa\ta!hello   𐍈かな👩‍💻  123.456e-07",
+      "tokens": 71
+    },
+    {
+      "text": "fooa👩‍💻१२३४५६७ <think>한글a<｜image｜>123.456e-07@foo\r\nかなかなéかな  !hello!hello१२३४५६७\u0000🙂  \u0000fooé👩‍💻<｜Assistant｜>",
+      "tokens": 72
+    },
+    {
+      "text": "123.456e-07 १२३४५६७<think>\r\nカナ  <think></think>世界\t!hello123.456e-07!helloかな@foo@foo ",
+      "tokens": 45
+    },
+    {
+      "text": "123.456e-07🙂한글\té｜DSML｜123.456e-07｜DSML｜</think>かな한글</think> \tかなé",
+      "tokens": 39
+    },
+    {
+      "text": "\u0000\t𐍈한글👩‍💻🙂</think>\r\nかな｜DSML｜ @foo🙂éaé@foo世界",
+      "tokens": 36
+    },
+    {
+      "text": "१२३४५६७é</think>世界 𐍈1234567१२३४५६७🙂한글foo<｜image｜>｜DSML｜é@fooé!hello123.456e-07<｜Assistant｜><｜image｜></think>🙂a<think>\t</think>",
+      "tokens": 74
+    },
+    {
+      "text": "a123.456e-07👩‍💻｜DSML｜𐍈カナ!hello한글  \r\n!hello世界 🙂<｜Assistant｜>🙂\r\naé१२३४५६७世界<｜Assistant｜>éé<｜image｜> </think>fooカナ@foo\r\n 123.456e-07｜DSML｜世界!hello｜DSML｜",
+      "tokens": 94
+    },
+    {
+      "text": "🙂1234567<think>@foo1234567｜DSML｜\r\n१२३४५६७ é👩‍💻@foo!hellofoo𐍈</think>한글<｜image｜>123.456e-07\t🙂</think>",
+      "tokens": 64
+    },
+    {
+      "text": "한글カナ<｜image｜><｜Assistant｜>\r\n𐍈a\u0000\r\n",
+      "tokens": 22
+    },
+    {
+      "text": "カナカナ१२३४५६७</think>한글かなカナ",
+      "tokens": 19
+    },
+    {
+      "text": "  <｜image｜>カナ!hello🙂éa  é१२३४५६७123.456e-07🙂",
+      "tokens": 32
+    },
+    {
+      "text": "カナ  é",
+      "tokens": 4
+    },
+    {
+      "text": "かなaé  𐍈é\t   世界@foo\t𐍈かな\ta</think>1234567</think>!hello🙂१२३४५६७👩‍💻世界\r\n👩‍💻</think> <think><｜Assistant｜>世界𐍈",
+      "tokens": 70
+    },
+    {
+      "text": "1234567<think>🙂世界世界a१२३४५६७",
+      "tokens": 18
+    },
+    {
+      "text": "!helloかな\u0000é한글@foo世界१२३४५६७<｜Assistant｜>𐍈<｜Assistant｜>",
+      "tokens": 30
+    },
+    {
+      "text": "𐍈 \u0000\t!hellofoo!helloa\u0000123.456e-07かな  🙂१२३४५६७a123.456e-07१२३४५६७🙂!hello123.456e-07१२३४५६७\r\n👩‍💻foo｜DSML｜かな@foo",
+      "tokens": 76
+    },
+    {
+      "text": " \t\u0000かな  \r\n🙂カナé1234567<think>かな世界<think>🙂é!hello</think>a</think>a1234567a!hello<｜image｜>かなé<｜image｜>👩‍💻🙂𐍈\u0000<｜image｜>🙂かなé世界",
+      "tokens": 77
+    },
+    {
+      "text": "१२३४५६७<｜image｜>१२३४५६७@foo1234567かな ",
+      "tokens": 26
+    },
+    {
+      "text": "<｜image｜> १२३४५६७世界é@foo 1234567👩‍💻 カナ世界\t\r\n<｜image｜><think>\u0000éカナ\u0000</think></think>@foo @foo</think>१२३४५६७👩‍💻かなfoo｜DSML｜@foo👩‍💻𐍈",
+      "tokens": 88
+    },
+    {
+      "text": "é한글<｜image｜><｜image｜>🙂@foo𐍈</think>१२३४५६७｜DSML｜é123.456e-07é𐍈世界é<｜image｜> 𐍈👩‍💻é\r\n🙂1234567!hello\r\n1234567!hello🙂\u0000!hello<think>𐍈 カナ",
+      "tokens": 94
+    },
+    {
+      "text": "foo｜DSML｜🙂\t1234567｜DSML｜  foofoo1234567 <｜Assistant｜>é@foo\r\n1234567 ｜DSML｜カナ👩‍💻123.456e-07\r\n｜DSML｜かな</think>👩‍💻 éかな<｜Assistant｜>1234567",
+      "tokens": 82
+    },
+    {
+      "text": "@foo1234567 𐍈\r\n<｜Assistant｜>世界<｜image｜>123.456e-07<think>éカナ@foo<think> é<think><think>a!hello1234567𐍈  かな <｜image｜>१२३४५६७!hello!hello",
+      "tokens": 75
+    },
+    {
+      "text": "\u0000<think><｜image｜><｜image｜> 𐍈  世界<｜Assistant｜>é",
+      "tokens": 25
+    },
+    {
+      "text": "1234567かな123.456e-07かなé",
+      "tokens": 12
+    },
+    {
+      "text": "<｜image｜>カナ123.456e-07𐍈1234567👩‍💻\r\n\r\nかな!helloé｜DSML｜\t<think>  1234567한글世界  🙂🙂🙂1234567123.456e-07🙂!hello!helloカナ 🙂👩‍💻é<｜Assistant｜>",
+      "tokens": 84
+    },
+    {
+      "text": "｜DSML｜\u0000१२३४५६७@foo한글1234567<｜Assistant｜>かなfoo\u0000かなé123.456e-07",
+      "tokens": 35
+    },
+    {
+      "text": "<｜image｜>éé<think>\u0000  !hello\t",
+      "tokens": 16
+    },
+    {
+      "text": "カナ123.456e-07é🙂123.456e-07 <think>👩‍💻",
+      "tokens": 26
+    }
+  ]
+}

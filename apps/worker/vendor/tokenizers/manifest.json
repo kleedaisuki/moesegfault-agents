@@ -1,0 +1,25 @@
+{
+  "package": "tokenizers-wasm",
+  "version": "1.0.0-rc.3",
+  "source": "https://github.com/huggingface/tokenizers/tree/v1.0.0-rc.3/bindings/wasm",
+  "npm_integrity": "sha512-tfAdb3R8UcAkCa3IIsOXE+Il4C4TfY69NqVHEAv+h1brb06vD0kLiK7nF7sSqUFTYWuqmPBxKEBWF8mCs6j7TQ==",
+  "license": "Apache-2.0",
+  "files": {
+    "LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "tokenizers_wasm.d.ts": {
+      "bytes": 9808,
+      "sha256": "da70b10a619fdebfc6b8ad4414854af7e07d60170d8e1866ac5ab48a11120525"
+    },
+    "tokenizers_wasm.js": {
+      "bytes": 33352,
+      "sha256": "95d3ccde41ed57597247c76de14ef45e5318b8c679869807dd8f2c4de4fd314c"
+    },
+    "tokenizers_wasm_bg.wasm": {
+      "bytes": 1936660,
+      "sha256": "4f91c1eace9c9d344374c3b84e355d8d078fde610380b2dab9fada40d3d05b96"
+    }
+  }
+}

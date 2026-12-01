@@ -2,7 +2,7 @@ FROM rust:1.98.1-bookworm AS build
 WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
-COPY third_party ./third_party
+COPY legacy ./legacy
 RUN cargo build --release --locked -p workspace-daemon
 
 FROM debian:bookworm-slim

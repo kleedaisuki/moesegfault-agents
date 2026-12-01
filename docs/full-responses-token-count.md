@@ -183,7 +183,7 @@ use a provider with the required compact usage contract; do not fabricate it.
 
 ## Implemented offline counter slice (2026-10-25)
 
-`crates/agents-worker/src/deepseek_tokenizer.rs` now uses the pinned official
+`legacy/crates/agents-worker/src/deepseek_tokenizer.rs` now uses the pinned official
 Rust Responses converter and V4/V4.1 renderers with `PromptTokenizer`'s explicit
 special ranges. It accepts the exact prepared Responses wire projection,
 not legacy Chat messages or raw concatenated text. Only direct DeepSeek HTTPS
@@ -194,7 +194,7 @@ with distinct capability errors before any inference. Extracted files can count
 once the normal preparation path has converted them into the same text used by
 generation. No image preprocessing parity is claimed.
 
-The managed dependency is `third_party/deepseek-recipe` with MIT notices,
+The managed dependency is `legacy/third_party/deepseek-recipe` with MIT notices,
 compressed pinned tokenizer assets, source hash inventory and documented narrow
 patches. Its insertion-ordered JSON is deliberately isolated as a distinct
 vendored mature serde_json package: enabling preserve_order globally would

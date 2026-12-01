@@ -89,8 +89,7 @@ export async function main(argv = process.argv.slice(2), environment = process.e
   assertExecutionWorkspace(root, config.source, environment);
   const provenance = requireLiveDeploymentProvenance(environment, config.source, root);
   verifyWorkerIdentity(provenance, root, policy.verifyServingSource);
-  const price = verifySearchPriceSource(execFileSync('git', ['show', `${provenance.workerSource}:crates/agents-worker/src/search_deepseek.rs`],
-    { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }));
+  const price = verifySearchPriceSource(policy.legacyWorkerSource(provenance.workerSource, 'search_deepseek.rs', root));
   const transport = tracedFetch(fetch, environment.MAGENTS_TEST_TRACE_SEED);
   const request = async (method, route, body, expected = [200]) => {
     const response = await transport(origin + route, { method, headers: { Authorization: `Bearer ${environment.MAGENTS_TEST_API_KEY}`,

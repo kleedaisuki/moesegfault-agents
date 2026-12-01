@@ -64,10 +64,10 @@ async function boundedExit(exit) {
   } finally { clearTimeout(timer); }
 }
 
-test('Responses hard process crash preserves disclosed sequence high-water without provider replay', { timeout: 60000 }, async t => {
+async function runCrash(t, outcome) {
   await mkdir(path.join(root, '.temp'), { recursive: true });
   const directory = await mkdtemp(path.join(root, '.temp/response-hard-crash-'));
-  await writeFile(path.join(directory, 'config.json'), JSON.stringify({ encryptionKey: randomBytes(32).toString('base64url') }));
+  await writeFile(path.join(directory, 'config.json'), JSON.stringify({ encryptionKey: randomBytes(32).toString('base64url'), outcome }));
   const processes = [];
   t.after(async () => {
     for (const process of processes) await killTree(process.child);
@@ -75,18 +75,32 @@ test('Responses hard process crash preserves disclosed sequence high-water witho
   const first = phaseProcess('start', directory);
   processes.push(first);
   const { receipt } = await first.message('disclosed');
-  assert.ok(Number.isSafeInteger(receipt.sequence) && receipt.sequence >= 0);
+  if (outcome !== 'chat-unknown') assert.ok(Number.isSafeInteger(receipt.sequence) && receipt.sequence >= 0);
   await writeFile(path.join(directory, 'receipt.json'), JSON.stringify(receipt));
   await killTree(first.child);
   const second = phaseProcess('recover', directory);
   processes.push(second);
   const { evidence } = await second.message('recovered');
-  assert.ok(evidence.terminal_sequence > evidence.disclosed_sequence);
+  if (outcome === 'chat-unknown') assert.equal(evidence.chat_receipt, 'provider_outcome_unknown');
+  else assert.ok(evidence.terminal_sequence > evidence.disclosed_sequence);
   assert.equal(evidence.provider_calls, 1);
-  assert.equal(evidence.unresolved_completion_receipts, 1);
+  assert.equal(evidence.unresolved_completion_receipts, outcome === 'known' ? 0 : 1);
   if (second.child.exitCode === null && second.child.signalCode === null) {
     await boundedExit(once(second.child, 'exit'));
   }
   assert.equal(second.child.exitCode, 0, 'The recovered fixture must finish its normal runtime disposal');
   t.diagnostic(JSON.stringify({ event: 'response.hard_process_crash_fixture', ...evidence }));
+}
+
+test('Responses hard process crash preserves disclosed sequence high-water without provider replay', { timeout: 60000 }, async t => {
+  await runCrash(t, 'unknown');
 });
+
+if (process.env.TYPESCRIPT_CRASH_WORKER_BUNDLE && process.env.MAGENTS_CRASH_FROM_RUST !== '1') {
+  test('Responses hard process crash resumes a durable known receipt and settles it once', { timeout: 60000 }, async t => {
+    await runCrash(t, 'known');
+  });
+  test('Chat hard process crash publishes the original unknown-outcome receipt without replay', { timeout: 60000 }, async t => {
+    await runCrash(t, 'chat-unknown');
+  });
+}

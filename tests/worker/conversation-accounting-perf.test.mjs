@@ -11,7 +11,7 @@ import { createIdentityFixture } from './auth-journey.mjs';
 import { createBrowserPrincipal } from './browser-principal.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const current = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const current = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 
 async function migrate(db) {
   for (const name of (await readdir(path.join(root, 'migrations'))).filter(name => name.endsWith('.sql')).sort()) {
