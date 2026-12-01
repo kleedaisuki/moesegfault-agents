@@ -33,7 +33,7 @@ class AccountResourceSqlTests(unittest.TestCase):
             self.db.execute("INSERT INTO accounts VALUES(?,?,?,?,?)", (owner, "issuer", owner, 0, 0))
             self.db.execute("INSERT INTO usage_accounts VALUES(?,1000,0,0,0)", (owner,))
             self.db.execute("INSERT INTO agents VALUES(?,?,?,'{}',0,0,NULL)", (owner, owner, owner))
-            self.db.execute("INSERT INTO sessions VALUES(?,?,?,?,'idle','{}','pin',0,0,NULL,NULL,NULL)",
+            self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES(?,?,?,?,'idle','{}','pin',0,0)",
                             (owner, owner, owner, "do-" + owner))
         self.db.commit()
 

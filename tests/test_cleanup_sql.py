@@ -17,7 +17,7 @@ class CleanupTests(unittest.TestCase):
         self.db.execute("INSERT INTO accounts VALUES('a','issuer','a',0,0)")
         self.db.execute("INSERT INTO usage_accounts VALUES('a',0,0,0,0)")
         self.db.execute("INSERT INTO agents VALUES('agent','a','test','{}',0,0,NULL)")
-        self.db.execute("INSERT INTO sessions VALUES('s','a','agent','do','active','{}','pin',0,0,NULL,NULL,NULL)")
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES('s','a','agent','do','active','{}','pin',0,0)")
         self.grant(0, 100)
 
     def tearDown(self):

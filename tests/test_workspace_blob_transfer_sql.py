@@ -29,7 +29,7 @@ class WorkspaceBlobTransferTests(unittest.TestCase):
         for owner in ("a", "b"):
             self.db.execute("INSERT INTO accounts VALUES(?,?,?,0,0)", (owner, "issuer", owner))
         self.db.execute("INSERT INTO agents VALUES('agent','a','agent','{}',0,0,NULL)")
-        self.db.execute("INSERT INTO sessions VALUES('child','a','agent','do-child','closed','{}','pin',0,0,NULL,NULL,NULL)")
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES('child','a','agent','do-child','closed','{}','pin',0,0)")
         for key, digest in (("archive", "a"), ("other", "b")):
             self.db.execute("INSERT INTO workspace_blobs(object_key,account_id,sha256,format_version,generation,archive_bytes,logical_bytes,entries,status,lease_until_ms) VALUES(?,'a',?,1,0,100,200,3,'ready',0)", (key, digest * 64))
 

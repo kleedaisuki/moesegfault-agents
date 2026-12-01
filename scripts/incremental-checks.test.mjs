@@ -27,6 +27,29 @@ test('a fixture literal repair selects its own test, not the old test module', (
   const text = '#[test]\nfn already_passed() {\n}\n#[test]\nfn repaired_literal() {\n let value = 1;\n}\n';
   assert.deepEqual(changedRustTests(text, [[6, 7]]), ['repaired_literal']);
 });
+test('moving an archived module selects only real edits to its test functions', () => {
+  const previous = process.cwd(), repository = mkdtempSync(path.join(previous, directory, 'archive-rename-'));
+  const git = (...args) => execFileSync('git', args, { cwd: repository, encoding: 'utf8' }).trim();
+  const original = 'crates/agents-worker/src/example.rs', archived = `legacy/${original}`;
+  const text = '#[test]\nfn accepted() {\n    assert_eq!(10, 10);\n}\n\n#[test]\nfn repaired() {\n    assert_eq!(0, 0);\n}\n';
+  git('init', '--quiet');
+  git('config', 'user.name', 'Selection fixture'); git('config', 'user.email', 'fixture@example.invalid');
+  mkdirSync(path.join(repository, path.dirname(original)), { recursive: true });
+  writeFileSync(path.join(repository, original), text);
+  git('add', '.'); git('commit', '--quiet', '-m', 'before archive');
+  const base = git('rev-parse', 'HEAD');
+  mkdirSync(path.join(repository, path.dirname(archived)), { recursive: true });
+  git('mv', original, archived); git('commit', '--quiet', '-m', 'archive');
+  const moved = git('rev-parse', 'HEAD');
+  writeFileSync(path.join(repository, archived), text.replace('assert_eq!(0, 0)', 'assert_eq!(1, 1)'));
+  git('commit', '-a', '--quiet', '-m', 'repair');
+  try {
+    process.chdir(repository);
+    assert.deepEqual(selections(moved, base, [archived]).worker, []);
+    assert.deepEqual(selections(git('rev-parse', 'HEAD'), base, [archived]).worker.map(check => check.id),
+      ['rust:agents-worker:repaired']);
+  } finally { process.chdir(previous); }
+});
 test('property-test function syntax retains targeted selection', () => {
   assert.deepEqual(changedRustTests('proptest! {\n #[test]\n fn queue_capacity(input in any::<u8>()) {\n }\n}', [[1, 6]]), ['queue_capacity']);
 });

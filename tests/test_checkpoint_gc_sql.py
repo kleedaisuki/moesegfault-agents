@@ -31,7 +31,7 @@ class CheckpointGcTests(unittest.TestCase):
         self.db.execute("INSERT INTO accounts VALUES('a','issuer','a',0,0)")
         self.db.execute("INSERT INTO accounts VALUES('b','issuer','b',0,0)")
         self.db.execute("INSERT INTO agents VALUES('agent','a','test','{}',0,0,NULL)")
-        self.db.execute("INSERT INTO sessions VALUES('s','a','agent','do','closed','{}','pin',0,0,NULL,NULL,NULL)")
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES('s','a','agent','do','closed','{}','pin',0,0)")
 
     def tearDown(self):
         self.db.close()

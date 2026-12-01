@@ -52,7 +52,8 @@ class RuntimeProfileTests(unittest.TestCase):
 
     def test_deployed_profiles_share_image_but_not_sku_or_namespace(self) -> None:
         config: dict[str, object] = json.loads((ROOT / "wrangler.jsonc").read_text(encoding="utf-8"))
-        self.assertEqual(config["migrations"][-1], {"tag": "v3-runtime-profiles", "new_sqlite_classes": ["Session4G"]})
+        migrations = {entry["tag"]: entry for entry in config["migrations"]}
+        self.assertEqual(migrations["v3-runtime-profiles"], {"tag": "v3-runtime-profiles", "new_sqlite_classes": ["Session4G"]})
         for name in ("staging", "production"):
             env: dict[str, object] = config["env"][name]
             apps: dict[str, dict[str, object]] = {app["class_name"]: app for app in env["containers"]}

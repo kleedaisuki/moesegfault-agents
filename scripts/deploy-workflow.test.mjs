@@ -35,10 +35,11 @@ test('native FileSearch staging activation rejects the archived deployment entry
 test('runtime feature workflow flags do not select or replay an acceptance family', () => {
   const code = workflow.match(/<<'REQUEST'\n([\s\S]*?)\n\s+REQUEST/)[1];
   const run = overrides => vm.runInNewContext(code, { process: { env: { DEPLOY_ENVIRONMENT: 'staging', ACCEPTANCE_PROFILE: 'none',
-    RUNTIME_FEATURES: 'web_search', SOURCE_RUN: '123', GITHUB_RUN_ATTEMPT: '1', ...overrides } } });
+    RUNTIME_FEATURES: 'web_search', SOURCE_RUN: '123', GITHUB_RUN_ATTEMPT: '1', GITHUB_REF: 'refs/heads/main', ...overrides } } });
   assert.throws(() => run({}), /Use Native rewrite checks/);
   assert.throws(() => run({ ACCEPTANCE_PROFILE: 'responses-increment' }), /Use Native rewrite checks/);
   assert.doesNotThrow(() => run({ DEPLOY_ENVIRONMENT: 'production', RUNTIME_FEATURES: 'configured' }));
+  assert.throws(() => run({ DEPLOY_ENVIRONMENT: 'production', RUNTIME_FEATURES: 'configured', GITHUB_REF: 'refs/heads/feature' }), /from main/);
   assert.throws(() => run({ RUNTIME_FEATURES: 'code_interpreter' }), /allowlist/);
   assert.throws(() => run({ DEPLOY_ENVIRONMENT: 'production' }), /staging-only/);
   assert.ok(nativeWorkflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging"));

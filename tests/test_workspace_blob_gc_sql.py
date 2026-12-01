@@ -137,7 +137,7 @@ class WorkspaceBlobGcTests(unittest.TestCase):
 
     def seed_restore_archives(self) -> None:
         self.db.execute("INSERT INTO agents VALUES('agent','owner','test','{}',0,0,NULL)")
-        self.db.execute("INSERT INTO sessions VALUES('s','owner','agent','do','closed','{}','pin',0,0,NULL,NULL,NULL)")
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES('s','owner','agent','do','closed','{}','pin',0,0)")
         for key, digest in (("current", "b"), ("target", "c")):
             self.db.execute("INSERT INTO workspace_blobs(object_key,account_id,sha256,format_version,generation,archive_bytes,logical_bytes,entries,status,lease_until_ms) VALUES(?,'owner',?,1,0,1024,2048,3,'ready',0)", (key, digest * 64))
 

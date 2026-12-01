@@ -20,6 +20,6 @@ test('original MiniJinja 3.0.3 renderer corpus matches native workerd prompts', 
   t.after(() => mf.dispose());
   const response = await mf.dispatchFetch('https://prompts.test/audit', { method: 'POST', body: JSON.stringify(corpus) });
   assert.equal(response.status, 200); const actual = await response.json();
-  await writeFile(path.join(root, '.temp/prompts-reference/native-results.json'), JSON.stringify(actual, null, 2));
+  await writeFile(path.join(directory, 'native-results.json'), JSON.stringify(actual, null, 2));
   for (const [index, item] of corpus.entries()) await t.test(item.id, () => { const {id,...outcome}=actual[index]; assert.equal(id,item.id); assert.deepEqual(outcome,item.expected); });
 });

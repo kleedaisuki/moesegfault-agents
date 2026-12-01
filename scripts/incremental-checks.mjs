@@ -20,6 +20,21 @@ const ARTIFACTS = { worker: 'worker', container: 'container-image', dashboard: '
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 }).trim();
 const reads = new Map();
 const read = (source, file) => { const key = `${source}:${file}`; if (!reads.has(key)) { try { reads.set(key, git('show', key)); } catch { reads.set(key, ''); } } return reads.get(key); };
+const renames = new Map();
+
+function renamedPaths(source, base) {
+  const key = `${source}:${base}`;
+  if (!renames.has(key)) {
+    const records = git('diff', '--find-renames', '--name-status', '-z', base, source).split('\0');
+    const originals = new Map();
+    for (let i = 0; records[i];) {
+      const status = records[i++], original = records[i++];
+      if (status.startsWith('R')) originals.set(records[i++], original);
+    }
+    renames.set(key, originals);
+  }
+  return renames.get(key);
+}
 
 export function fingerprint(source, component, runGit = git) {
   if (!SHA.test(source) || !Object.hasOwn(COMPONENTS, component)) throw Error('Invalid fingerprint identity');
@@ -180,9 +195,12 @@ export function selections(source, base, files) {
   for (const file of files) {
     const crate = /^(?:legacy\/)?crates\/([^/]+)\/.*\.rs$/.exec(file)?.[1];
     if (crate) {
-      const fixtureOnly = file.endsWith('/agents-worker/src/telemetry.rs')
-        && sessionConfigurationFixtureOnly(file, git('diff', '--unified=0', base, source, '--', file));
-      const names = fixtureOnly ? [] : changedRustTests(read(source, file), changedLines(source, base, file));
+      const original = renamedPaths(source, base).get(file);
+      // Scoped diffs cannot detect a rename unless both paths are in the scope.
+      const paths = original ? [original, file] : [file];
+      const diff = git('diff', '--find-renames', '--unified=0', base, source, '--', ...paths);
+      const ranges = sessionConfigurationFixtureOnly(file, diff) ? [] : dynamicContextChangedLines(file, diff);
+      const names = ranges.length ? changedRustTests(read(source, file), ranges) : [];
       const job = crate === 'agents-worker' ? 'worker' : 'rust';
       for (const name of names) checks[job].push({ ...command(`rust:${crate}:${name}`,
         rustTestArguments(crate, name, file), `Changed test in ${file}`), source_file: file });

@@ -19,7 +19,7 @@ class SessionResumeSqlTests(unittest.TestCase):
         self.db.execute("INSERT INTO agents VALUES('a','owner','agent','{}',0,0,NULL)")
         self.snapshot = {"id": "s", "status": "closed", "input_revision": 1, "last_input_at_ms": 10,
                          "pinned": {"instructions": "fixed", "agent_revision": 1}}
-        self.db.execute("INSERT INTO sessions VALUES('s','owner','a','do','closed',?,'pin',0,10,20,NULL,NULL)",
+        self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at,closed_at) VALUES('s','owner','a','do','closed',?,'pin',0,10,20)",
                         (json.dumps(self.snapshot),))
 
     def tearDown(self):

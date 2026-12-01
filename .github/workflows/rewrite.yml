@@ -6,6 +6,7 @@ on:
       - 'apps/magents/**'
       - 'apps/worker/**'
       - 'apps/dashboard/**'
+      - 'legacy/**'
       - 'migrations/**'
       - 'tests/cli/**'
       - 'tests/worker/**'
@@ -13,11 +14,16 @@ on:
       - 'tests/fixtures/**'
       - 'tests/e2e/requirements-current.lock'
       - 'scripts/package-magents-native.py'
+      - 'scripts/worker-build-cache.mjs'
       - 'scripts/worker-typescript.py'
       - 'scripts/deploy-config.mjs'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+      - 'rust-toolchain.toml'
       - 'package*.json'
       - 'global.json'
       - 'wrangler.jsonc'
+      - '.github/actions/build-rust-worker-oracle/**'
       - '.github/workflows/rewrite.yml'
   workflow_dispatch:
     inputs:
@@ -36,7 +42,7 @@ concurrency:
 jobs:
   worker:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     outputs:
       entry_sha: ${{ steps.entry.outputs.sha256 }}
     steps:
@@ -63,6 +69,7 @@ jobs:
         run: |
           npm run build:worker:production-preview
           cmp .temp/worker-typescript/bundle/index.js .temp/worker-typescript/production-preview/index.js
+      - uses: ./.github/actions/build-rust-worker-oracle
       - run: npm run test:worker:typescript
         env:
           MAGENTS_CURRENT_SCHEMA_PYTHON: python

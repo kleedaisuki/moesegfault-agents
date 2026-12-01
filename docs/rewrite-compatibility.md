@@ -469,6 +469,13 @@ served identical HTML and entry JS/CSS with its existing cache policy. This
 was a production smoke check, not a paid provider acceptance run. No CLI
 release or source publication was part of the cutover.
 
+On the subsequent release audit, both public origins were still serving that
+build at 100%. The Cloudflare script-content response matched the recorded
+SHA-256 of the entry and all four runtime modules. GitHub Deploy run
+`46601898105` was the separate staging request from the old Rust branch. It
+stopped at provenance verification (`missing_or_duplicate_artifact`) and
+did not replace any Worker version.
+
 ## External references informing the migration
 
 - [Cloudflare Durable Object lifecycle](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/): namespaces carry storage independently of implementation language; rename/transfer/deletion are explicit lifecycle changes. This project should retain its existing migration representation during the rewrite rather than combine that work with a lifecycle-format change.

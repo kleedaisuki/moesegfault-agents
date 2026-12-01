@@ -36,7 +36,7 @@ class WorkspaceVersionTests(unittest.TestCase):
         for owner in ("a", "b"):
             self.db.execute("INSERT INTO accounts VALUES(?,?,?,0,0)", (owner, "issuer", owner))
             self.db.execute("INSERT INTO agents VALUES(?,?,?,'{}',0,0,NULL)", (f"agent-{owner}", owner, "test"))
-            self.db.execute("INSERT INTO sessions VALUES(?,?,?,?,'closed','{}','pin',0,0,NULL,NULL,NULL)", (f"session-{owner}", owner, f"agent-{owner}",f"do-{owner}"))
+            self.db.execute("INSERT INTO sessions(id,account_id,agent_id,do_id,status,config_snapshot_json,instructions_hash,created_at,last_input_at) VALUES(?,?,?,?,'closed','{}','pin',0,0)", (f"session-{owner}", owner, f"agent-{owner}",f"do-{owner}"))
 
     def tearDown(self) -> None:
         self.db.close()
