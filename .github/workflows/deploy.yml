@@ -48,6 +48,7 @@ jobs:
           if (!['configured','none','web_search','file_search','web_search,file_search','web_search,file_search,code_interpreter', 'web_search,file_search,code_interpreter,image_generation', 'web_search,file_search,image_generation', 'web_search,file_search,code_interpreter,mcp', 'web_search,file_search,code_interpreter,mcp,programmatic_tool_calling', 'web_search,file_search,code_interpreter,image_generation,mcp,programmatic_tool_calling'].includes(features)) throw Error('Invalid runtime feature allowlist');
           if (environment!=='staging' && features!=='configured') throw Error('Runtime feature overrides are staging-only');
           if (!['staging','production'].includes(environment) || !['none','direct-deepseek-usage-probe','responses-increment'].includes(profile)) throw Error('Invalid finite operation scope');
+          if (environment==='staging' && profile!=='direct-deepseek-usage-probe') throw Error('Use Native rewrite checks to deploy the TypeScript staging Worker');
           if (!/^[1-9][0-9]{0,14}$/.test(process.env.SOURCE_RUN ?? '')) throw Error('Invalid source CI identity');
           if (environment!=='staging' && profile!=='none') throw Error('Operator and paid acceptance scopes are staging-only');
           if (profile!=='none' && process.env.GITHUB_RUN_ATTEMPT!=='1') throw Error('Inspect the original accepted operation; paid actions cannot be rerun');
@@ -154,6 +155,16 @@ jobs:
         id: provenance
         run: node scripts/deploy-provenance.mjs --plan .temp/deploy-verification/planned/plan.json --run "$SOURCE_RUN"
       - run: npm ci --ignore-scripts
+      - name: Verify the same-source TypeScript Worker CI and artifact identity
+        run: python3 scripts/worker-artifact.py verify-ci --run "$SOURCE_RUN" --receipt .temp/deploy-verification/worker-typescript-ci.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: worker-typescript
+          path: .temp/worker-typescript/release
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify all native modules and attach their independent provenance
+        run: python3 scripts/worker-artifact.py adopt
       - name: Reject an unavailable selected native increment runner before infrastructure changes
         if: inputs.environment == 'staging' && inputs.acceptance_profile == 'responses-increment'
         run: |
@@ -212,12 +223,6 @@ jobs:
         run: node scripts/prepare-deployment-dependencies.mjs
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: worker
-          path: crates/agents-worker/build
-          run-id: ${{ steps.provenance.outputs.worker_artifact_run }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
           name: dashboard
           path: apps/dashboard/dist
           run-id: ${{ steps.provenance.outputs.dashboard_artifact_run }}
@@ -239,12 +244,16 @@ jobs:
         run: npx wrangler containers push "magents-workspace:${CONTAINER_SOURCE_SHA}"
       - name: Render the deployment identity and shared immutable daemon image
         env:
-          WORKER_SOURCE_SHA: ${{ steps.provenance.outputs.worker_artifact_sha }}
+          WORKER_SOURCE_SHA: ${{ github.sha }}
           CONTAINER_SOURCE_SHA: ${{ steps.provenance.outputs.container_artifact_sha }}
         run: node scripts/deploy-config.mjs
       - name: Migrate only the selected environment
         run: npx wrangler d1 migrations apply DB --remote --env "$DEPLOY_ENVIRONMENT" --config .temp/deploy.json
-      - name: Deploy the verified component bundle
+      - name: Deploy the verified native production bundle
+        if: inputs.environment == 'production'
+        run: npm run deploy:production
+      - name: Deploy the verified native staging increment
+        if: inputs.environment == 'staging'
         run: npx wrangler deploy --env "$DEPLOY_ENVIRONMENT" --config .temp/deploy.json
       - name: Sync environment-paired credentials
         env:
@@ -257,7 +266,7 @@ jobs:
         run: npx wrangler r2 bucket lifecycle set "moesegfault-agents-diagnostics-${DEPLOY_ENVIRONMENT}" --file deploy/r2-diagnostics-lifecycle.json --force
       - name: Verify public deployment identity without model work
         env:
-          WORKER_SOURCE_SHA: ${{ steps.provenance.outputs.worker_artifact_sha }}
+          WORKER_SOURCE_SHA: ${{ github.sha }}
         run: |
           if [ "$DEPLOY_ENVIRONMENT" = staging ]; then host=agents-staging.moesegfault.dev; else host=agents.moesegfault.dev; fi
           curl --fail --retry 5 --retry-delay 5 "https://${host}/healthz" > .temp/deployed-health.json
@@ -285,7 +294,7 @@ jobs:
         if: always()
         env:
           OUTCOME: ${{ job.status }}
-          WORKER_SOURCE_SHA: ${{ steps.provenance.outputs.worker_artifact_sha }}
+          WORKER_SOURCE_SHA: ${{ github.sha }}
           CONTAINER_SOURCE_SHA: ${{ steps.provenance.outputs.container_artifact_sha }}
           DASHBOARD_SOURCE_SHA: ${{ steps.provenance.outputs.dashboard_artifact_sha }}
         run: |
@@ -303,6 +312,7 @@ jobs:
           path: |
             .temp/deploy-verification/deployment-provenance.json
             .temp/deploy-verification/deployment-receipt.json
+            .temp/deploy-verification/worker-typescript-ci.json
             .temp/deploy-verification/dependency-preparation.json
             .temp/v0.3-full-acceptance/${{ github.sha }}/${{ github.run_id }}-responses.json
             .temp/v0.3-full-acceptance/${{ github.sha }}/${{ github.run_id }}-responses-current-python.json

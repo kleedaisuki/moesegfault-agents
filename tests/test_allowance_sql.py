@@ -7,8 +7,8 @@ import threading
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-GRANT = re.search(r'const GRANT: &str = "(.*?)";', (ROOT / 'crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
-REPLACE = re.search(r'const REPLACE: &str = "(.*?)";', (ROOT / 'crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
+GRANT = re.search(r'const GRANT: &str = "(.*?)";', (ROOT / 'legacy/crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
+REPLACE = re.search(r'const REPLACE: &str = "(.*?)";', (ROOT / 'legacy/crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
 
 
 class AllowanceTests(unittest.TestCase):

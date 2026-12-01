@@ -1,0 +1,15 @@
+{
+  "library": "zune-jpeg",
+  "version": "0.5.15",
+  "zune_core": "0.5.3",
+  "source": "https://github.com/etemesi254/zune-image",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "target_std_url": "https://static.rust-lang.org/dist/rust-std-1.99.1-wasm32-unknown-unknown.tar.xz",
+  "target_std_sha256": "5f628f857dd00a8aa3fcac2e275665d2782066a5795274ed124c5b560f46423c",
+  "artifacts": {
+    "Cargo.toml": "39003d29793319388a53c17d0c8518d9db7aeefa97e70d30a6f9ca3226d5598b",
+    "Cargo.lock": "37372963b0fe73613badfb190985f63608f2fc45595659b2693972f5a2f61709",
+    "src/lib.rs": "658867bee7a7e0b53d627068777f41dcb6125f811fb6d5728e7a7346c4b85b93",
+    "jpeg-decoder.wasm": "0178355e9a226d0f1be009e646941a2085955c9ff25136bf13ff1b4509294922"
+  }
+}

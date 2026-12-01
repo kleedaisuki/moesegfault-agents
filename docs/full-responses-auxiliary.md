@@ -30,7 +30,7 @@ the public contract and integration boundary; it is not endpoint acceptance.
 
 ## First module and explicit interfaces
 
-`crates/agents-worker/src/responses_auxiliary.rs` contains:
+`legacy/crates/agents-worker/src/responses_auxiliary.rs` contains:
 
 - `CompactRequest` with current standalone controls and bounded validation.
 - `CountRequest`, keeping full tool/policy values for the shared Responses codec

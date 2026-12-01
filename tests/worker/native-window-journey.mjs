@@ -8,8 +8,10 @@ const oldMarker = 'OLD-WINDOW-CONTENT';
 const newMarker = 'LATEST-WINDOW-CONTENT';
 const policyMarker = 'DEVELOPER-WINDOW-KEEP';
 const fixedMarker = 'NATIVE-IMMUTABLE-PREFIX';
-const oldInput = `${oldMarker}:` + 'a'.repeat(2200);
-const latestInput = `${newMarker}:` + 'b'.repeat(2200);
+// Each turn fits by itself with the current registered catalog and runtime
+// envelope; keeping both turns must still overflow the synthetic byte budget.
+const oldInput = `${oldMarker}:` + 'a'.repeat(1450);
+const latestInput = `${newMarker}:` + 'b'.repeat(1450);
 
 export function windowFixtureCount(body) {
   // Synthetic endpoint contract, not a claim about a production tokenizer.
@@ -163,6 +165,7 @@ export async function runContextCapacityJourney(context) {
   const wire = await result.text();
   const events = wire.split(/\r?\n/).filter(line => line.startsWith('data:'))
     .map(line => line.slice(5).trim()).filter(line => line && line !== '[DONE]').map(line => JSON.parse(line));
+  if (scenario.state.failure) throw scenario.state.failure;
   const response = events.find(event => event.type === 'response.completed')?.response;
   assert.ok(response, JSON.stringify(events.at(-1)));
   assert.equal(scenario.state.calls, 2, 'Exactly one summary and one generation, no replay');
@@ -197,7 +200,8 @@ export async function runContextCapacityJourney(context) {
   assert.ok(purged.retained_bytes >= 4096 && purged.retained_bytes < retained.retained_bytes);
   await assert.rejects(scenario.client.conversations.items.list(conversation.id), error => error.status === 404);
   const sessionId = result.headers.get('x-agents-session');
-  await context.mf.unsafeEvictDurableObject('', 'Session', { name: `${scenario.principal.owner}:${sessionId}` });
+  if (context.restart) { await context.restart(); scenario.db = context.db; }
+  else await context.mf.unsafeEvictDurableObject('', 'Session', { name: `${scenario.principal.owner}:${sessionId}` });
   assert.deepEqual(await scenario.read(response.id), savedResponse, 'Conversation purge cannot invalidate independently retained Responses');
   assert.deepEqual((await scenario.client.responses.inputItems.list(response.id)).data, savedInput);
   await scenario.client.responses.inputTokens.count({ model: scenario.agent.id, previous_response_id: response.id, input: 'POST-PURGE-READ-ONLY-COUNT' });
@@ -380,7 +384,13 @@ export async function runNativeWindowJourney(context) {
   assert.ok(JSON.stringify(after.messages).includes(oldMarker));
   const sameHead = await invoke({ previous_response_id: continued.value.id, input: 'SAME-HEAD-SHORT-INPUT' }, 'native-window-head');
   assert.equal(sameHead.value.status, 'completed');
-  await context.mf.unsafeEvictDurableObject('', 'Session', { name: `${scenario.principal.owner}:${sessionId}` });
+  if (context.restart) {
+    await context.restart();
+    scenario.db = context.db;
+    assert.deepEqual(await scenario.read(source.value.id), original, 'Cold reload preserves the immutable predecessor before forking');
+  } else {
+    await context.mf.unsafeEvictDurableObject('', 'Session', { name: `${scenario.principal.owner}:${sessionId}` });
+  }
   const firstFork = await invoke({ previous_response_id: source.value.id, input: 'ORIGINAL-HISTORICAL-FORK' }, 'native-window-old-fork');
   assert.equal(firstFork.value.status, 'completed');
   const secondFork = await invoke({ previous_response_id: continued.value.id, input: 'TRUNCATED-HISTORICAL-FORK' }, 'native-window-cut-fork');

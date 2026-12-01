@@ -7,9 +7,9 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-GC: str = (ROOT / "crates/agents-worker/src/checkpoint_gc.rs").read_text(encoding="utf-8")
-REGISTRY: str = (ROOT / "crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
-RECONCILE: str = (ROOT / "crates/agents-worker/src/reconcile.rs").read_text(encoding="utf-8")
+GC: str = (ROOT / "legacy/crates/agents-worker/src/checkpoint_gc.rs").read_text(encoding="utf-8")
+REGISTRY: str = (ROOT / "legacy/crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
+RECONCILE: str = (ROOT / "legacy/crates/agents-worker/src/reconcile.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:
@@ -178,12 +178,12 @@ class WorkspaceBlobGcTests(unittest.TestCase):
         self.assertEqual(self.db.execute(CLAIM, ("60100", "current", "100")).rowcount, 0)
 
     def test_recovery_resumes_restore_before_reconciling_both_boot_paths(self) -> None:
-        workspace: str = (ROOT / "crates/agents-worker/src/workspace.rs").read_text(encoding="utf-8")
+        workspace: str = (ROOT / "legacy/crates/agents-worker/src/workspace.rs").read_text(encoding="utf-8")
         restore: str = workspace[workspace.index("pub async fn restore_if_needed("):workspace.index("async fn startup_pending(")]
         pairs: list[str] = re.findall(r"self\.resume_version_restore\(\)\.await\?;\s*(?://[^\n]*\n\s*)*self\.reconcile_current_archive\(\)\.await\?;", restore)
         self.assertEqual(len(pairs), 2)
         self.assertEqual(restore.count("self.reconcile_current_archive().await?;"), 2)
-        archives: str = (ROOT / "crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
+        archives: str = (ROOT / "legacy/crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
         helper: str = archives[archives.index("async fn reconcile_current_archive("):archives.index("async fn seal_response_archive(")]
         self.assertLess(helper.index("blobs::bind_session("), helper.index("blobs::reconcile_session("))
 

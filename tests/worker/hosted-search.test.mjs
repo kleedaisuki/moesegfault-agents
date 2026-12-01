@@ -12,7 +12,7 @@ import { createBrowserPrincipal } from './browser-principal.mjs';
 import { createNativeSemanticsProvider } from './native-semantics-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const origin = 'https://agents.test';
 const source = 'https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html';
 const answer = 'Ownership is checked by Rust. [Source](' + source + ')';

@@ -51,15 +51,52 @@ because it does not supply the required Worker/dashboard artifacts.
 
 Dashboard browser journeys use the Ubuntu 24.04 runner's installed Google Chrome through the existing Playwright executable-path option. The step logs the actual browser version and fails if it is absent; all interaction tests remain mandatory. This avoids re-downloading system fonts through the runner's slow APT mirror (over eleven minutes for 25.9 MB in run `39985741803`; the six browser journeys took 12.2 seconds). This tests the maintained Chrome channel, not an exactly pinned browser build. See the [versioned runner image manifest](https://github.com/actions/runner-images/blob/ubuntu24/20261012.334/images/ubuntu/Ubuntu2404-Readme.md) and [Playwright's Chrome support](https://playwright.dev/docs/browsers#google-chrome--microsoft-edge).
 
-The initial deployment uses a manual **CI** dispatch, which forces all areas and
-produces `worker`, `dashboard` and `container-image` artifacts. Then dispatch
-**Deploy** on the same commit with `environment=staging` and that successful
-`source_run`. Deploy verifies exact source SHA, successful CI, workflow identity
-and non-PR origin. Missing environment-paired secrets stop delivery before
-infrastructure changes. Container images are published before the Worker changes
-because Cloudflare Worker/image rollout is not transactional. The deployment
-points at a commit-tagged Cloudflare registry image and reuses all three verified
-artifacts from the same CI run.
+### Native TypeScript release assembly
+
+Staging uses **Native rewrite checks** and `npm run deploy:staging`; its tested
+entry digest is required before traffic changes. **Deploy** remains the manual,
+environment-approved production assembly entry point. Its `source_run` must be a
+successful normal **CI** run on the exact selected commit, including the
+**TypeScript Worker** job and its distinct `worker-typescript` artifact. The
+archived Rust `worker` artifact remains reference evidence for the existing
+incremental checks; it is not the deployed native backend.
+
+The native job assembles the same entry with staging and production bindings,
+checks equality, runs changed Worker/fixture contracts, and seals the release
+with `scripts/worker-artifact.py`. The manifest identifies the TypeScript
+implementation, source SHA, entry SHA-256, and every module. Packaging traverses
+the compiled entry's actual static/dynamic imports rather than sweeping old
+content-addressed modules from a reused build directory. Source maps are retained
+separately. A stale Rust artifact, missing native job, changed module inventory,
+or different candidate source cannot enter the native deployment path.
+
+Deploy retains the existing recomputed component provenance and daemon/dashboard
+artifact checks. It separately verifies the native CI/artifact identity before
+infrastructure work, then records the deployed native Worker under
+`artifacts.worker`, keeping the old Rust component receipt as
+`legacy_worker_reference`. Daemon and dashboard source identities remain
+independent. `scripts/deploy-config.mjs` points at the verified release entry
+with `no_bundle: true`, so promotion does not rebuild or rewrite its code.
+
+`npm run deploy:production` calls the same guarded native promotion command. It
+requires the explicit production environment, successful same-source CI identity,
+adopted component provenance, intact native modules and the rendered native
+configuration. `-- --dry-run` retains those checks while prohibiting upload and
+container rollout. Bare `wrangler deploy` against canonical `wrangler.jsonc`
+is an archived-reference operation, not the native production release command.
+Missing environment-paired secrets stop delivery before infrastructure changes.
+Container images are published before the Worker changes because their rollout
+is not transactional; the exact tested daemon image is still reused.
+
+Local assembly verification on 2026-11-30 used canonical production bindings,
+placeholder immutable registry identities, and Wrangler's `--dry-run
+--containers-rollout none`. The entry plus four imported binary/data modules
+were byte-identical after assembly (5,888.70 KiB total, 2,858.58 KiB gzip for
+that checkpoint). Selecting only reachable modules removed three obsolete
+modules that otherwise increased gzip upload to 6,538.59 KiB. No production API,
+upload, deployment, or release publication was performed. Reproduce this
+non-mutating assembly with a sealed artifact and the rendered production config;
+the log is under `.temp/worker-typescript/promotion-production-preview-selected.log`.
 
 After the real container journeys succeed, CI uses standard
 [`docker image save`](https://docs.docker.com/reference/cli/docker/image/save/)

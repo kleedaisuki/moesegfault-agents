@@ -40,7 +40,7 @@ import { runDynamicContextLifecycleJourney, runDynamicContextStaleJourney,
   runDynamicContextCompactJourney } from './dynamic-context-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const key = 'mag_integration_synthetic_key_not_a_real_credential';
 const hash = createHash('sha256').update(key).digest('base64url');
 

@@ -1,10 +1,13 @@
 /.cache/
 /.temp/
 /.secrets/
+/.venv/
 /target/
 **/node_modules/
 **/dist/
 **/build/
+/apps/magents/bin/
+/apps/magents/obj/
 **/.wrangler/
 **/__pycache__/
 **/.pytest_cache/

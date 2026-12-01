@@ -10,7 +10,7 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/workspace_versions.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/workspace_versions.rs").read_text(encoding="utf-8")
 
 
 def query(prefix: str) -> str:
@@ -42,7 +42,7 @@ class WorkspaceVersionTests(unittest.TestCase):
         self.db.close()
 
     def test_adopting_protected_legacy_version_keeps_original_physical_clock(self) -> None:
-        registry: str = (ROOT / "crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
+        registry: str = (ROOT / "legacy/crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
         queries: list[str] = re.findall(r'\.prepare\("([^"\n]+)"\)', registry)
         begin: str = next(sql for sql in queries if sql.startswith("INSERT INTO workspace_blobs("))
         complete: str = next(sql for sql in queries if sql.startswith("UPDATE workspace_blobs SET status='ready'"))
@@ -55,7 +55,7 @@ class WorkspaceVersionTests(unittest.TestCase):
         row: sqlite3.Row = self.db.execute("SELECT session_id,size_bytes FROM resource_storage_objects WHERE object_key=?", (key,)).fetchone()
         self.assertEqual(tuple(row), ("session-a", "123"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM resource_storage_objects").fetchone()[0], 1)
-        archives: str = (ROOT / "crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
+        archives: str = (ROOT / "legacy/crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
         adoption: str = archives[archives.index("if let Some(version)"):archives.index("let mut candidate")]
         self.assertNotIn(".put(", adoption)
         self.assertNotIn("register_account_storage_object", adoption)
@@ -120,9 +120,9 @@ class WorkspaceVersionTests(unittest.TestCase):
         current = f"workspaces/{owner_hash}/{session_hash}/snapshots/current/archive.tar.zst"
         bucket.difference_update(legacy_intents - {current})
         self.assertIn(f"space-versions/{owner_hash}/sha/version.tar.zst", bucket)
-        workspace = (ROOT / "crates/agents-worker/src/workspace.rs").read_text(encoding="utf-8")
+        workspace = (ROOT / "legacy/crates/agents-worker/src/workspace.rs").read_text(encoding="utf-8")
         self.assertIn('"space-versions/{}/"', workspace)
-        archives: str = (ROOT / "crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
+        archives: str = (ROOT / "legacy/crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
         self.assertIn('"workspace-blobs/{}/{format}/{sha}/{}.tar.zst"', archives)
         publish = workspace[workspace.index("async fn finish_version_upload("):workspace.index("pub async fn restore_version(")]
         self.assertLess(publish.index(".sha256("), publish.index("reconcile::register_storage_object"))
@@ -220,7 +220,7 @@ class WorkspaceVersionTests(unittest.TestCase):
         self.assertEqual(self.shared("first", "canonical", 60, operation="stable"), 1)
         self.assertEqual(self.shared("retry", "canonical", 60, operation="stable"), 0)
         self.assertEqual(self.db.execute(OPERATION, ("a", "session-a", "stable")).fetchone()["id"], "first")
-        registry: str = (ROOT / "crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
+        registry: str = (ROOT / "legacy/crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
         claim: str = next(sql for sql in re.findall(r'\.prepare\("([^"\n]+)"\)', registry)
                           if sql.startswith("UPDATE workspace_blobs SET status='deleting'"))
         # A process may die after immutable version INSERT but before strong-ref
@@ -229,8 +229,8 @@ class WorkspaceVersionTests(unittest.TestCase):
         self.assertEqual(self.db.execute(REFERENCE, ("canonical",)).fetchone()[0], "first")
 
     def test_snapshot_cleanup_checks_references_and_restore_fence_precedes_execution(self) -> None:
-        workspace = (ROOT / "crates/agents-worker/src/workspace.rs").read_text(encoding="utf-8")
-        gc = (ROOT / "crates/agents-worker/src/checkpoint_gc.rs").read_text(encoding="utf-8")
+        workspace = (ROOT / "legacy/crates/agents-worker/src/workspace.rs").read_text(encoding="utf-8")
+        gc = (ROOT / "legacy/crates/agents-worker/src/checkpoint_gc.rs").read_text(encoding="utf-8")
         publish = workspace[workspace.index("async fn publish_manifest("):]
         self.assertLess(publish.index("workspace_versions::referenced"), publish.index("bucket.delete(&previous.object_key)"))
         collect = gc[gc.index("pub async fn collect("):]

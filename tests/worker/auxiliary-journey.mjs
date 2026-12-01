@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import OpenAI from 'openai';
 import { createBrowserPrincipal } from './browser-principal.mjs';
 
+function activeResponseInstructions(input) {
+  const prefix = 'Instructions for this response and its tool rounds only (replace the previous response-specific override):\n';
+  const ended = 'Response-specific instructions ended. Continue using the current Agent instructions.';
+  const frames = input.filter(item => item.role === 'system').flatMap(item =>
+    typeof item.content === 'string' ? [item.content] : (item.content ?? []).map(part => part.text ?? ''));
+  const active = frames.filter(text => text === ended || text.startsWith(prefix)).at(-1);
+  return active === ended || active === undefined ? null : active.slice(prefix.length);
+}
+
 export function createAuxiliaryProviderFixture() {
   const state = { calls: [], counts: [], missingDetail: false, omitUsage: false, pause: null, redirectCount: false, redirectTargetCalls: 0 };
   return { state, async handle(request) {
@@ -72,7 +81,8 @@ export async function runAuxiliaryJourney({ mf, db, encryptionKey, request, prov
   assert.ok(sessionId);
   const before = await db.prepare('SELECT config_snapshot_json FROM sessions WHERE id=?').bind(sessionId).first('config_snapshot_json');
   await sdk.responses.inputTokens.count({ previous_response_id: made.data.id, input: 'Continue.' });
-  assert.ok(!JSON.stringify(provider.state.counts.at(-1).input).includes('One-response scope.'), 'Previous instructions do not leak into count continuation');
+  assert.equal(activeResponseInstructions(provider.state.counts.at(-1).input), null,
+    'Previous instructions are explicitly ended while immutable historical frames remain cacheable');
   const compactBody = { previous_response_id: made.data.id, input: 'Preserve the goal.', instructions: 'Compact in concise bullets.' };
   const window = await sdk.responses.compact(compactBody, { headers: { 'Idempotency-Key': 'auxiliary-compact-key' } });
   assert.equal(window.object, 'response.compaction');
@@ -100,12 +110,13 @@ export async function runAuxiliaryJourney({ mf, db, encryptionKey, request, prov
   assert.equal((await sdk.responses.create(resumedBody, { headers: { 'Idempotency-Key': 'auxiliary-resume-key' } })).id, resumed.id);
   assert.equal(provider.state.calls.length, 4, 'Raw-key replay remains exact after sealed instruction expansion');
   await sdk.responses.inputTokens.count({ previous_response_id: resumed.id, input: 'Next response.' });
-  assert.ok(!JSON.stringify(provider.state.counts.at(-1).input).includes('One-response scope.'),
-    'A later previous_response_id never implicitly inherits the private current-response override');
+  assert.equal(activeResponseInstructions(provider.state.counts.at(-1).input), null,
+    'A later previous_response_id explicitly ends the private current-response override');
   const override = await sdk.responses.create({ ...resumedBody, previous_response_id: resumed.id, instructions: 'Explicit new override.' });
   const overridden = JSON.stringify(provider.state.calls.at(-1).input);
   assert.ok(overridden.includes('Explicit new override.'));
-  assert.ok(!overridden.includes('One-response scope.'));
+  assert.equal(activeResponseInstructions(provider.state.calls.at(-1).input), 'Explicit new override.',
+    'The latest response-specific frame replaces historical overrides without rewriting their bytes');
   const corrupted = structuredClone(window.output);
   corrupted.at(-1).encrypted_content += 'corrupt';
   const beforeRejected = provider.state.calls.length;

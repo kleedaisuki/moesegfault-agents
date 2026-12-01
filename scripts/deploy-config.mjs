@@ -80,21 +80,7 @@ function requireFileSearchBindings(target, environment) {
   }
 }
 
-export function renderDeploymentConfig(input, env) {
-  const environment = env.DEPLOY_ENVIRONMENT;
-  if (!['staging', 'production'].includes(environment)) throw new Error('Invalid deployment environment');
-  const runtime = configuredDeploymentRuntime(input, env);
-  const account = env.CLOUDFLARE_ACCOUNT_ID;
-  const sha = env.GITHUB_SHA;
-  const workerSource = env.WORKER_SOURCE_SHA ?? sha;
-  const containerSource = env.CONTAINER_SOURCE_SHA ?? sha;
-  if (!/^[a-f0-9]{32}$/.test(account ?? '') || !/^[a-f0-9]{40}$/.test(sha ?? '') || !/^[a-f0-9]{40}$/.test(workerSource ?? '') || !/^[a-f0-9]{40}$/.test(containerSource ?? '')) throw new Error('Invalid immutable image identity');
-  const config = structuredClone(input);
-  config.main = resolve(config.main);
-  config.assets.directory = resolve(config.assets.directory);
-  delete config.build;
-  const target = config.env[environment];
-  target.vars = { ...target.vars, BUILD_ID: workerSource, DEPLOYMENT_ASSEMBLY_SHA: sha, DAEMON_IMAGE_SOURCE: containerSource };
+export function applyWorkerRuntime(target, environment, runtime) {
   if (runtime.limited) {
     target.vars.HOSTED_TOOL_RUNTIMES = runtime.workerFeatures.join(',');
     if (runtime.legacyContainerCompatible) target.containers = target.containers.filter(container => container.class_name !== 'Session4G');
@@ -120,6 +106,26 @@ export function renderDeploymentConfig(input, env) {
   if (runtime.fileSearch) requireFileSearchBindings(target, environment);
   if (runtime.programmatic) enableProgrammatic(target);
   if (runtime.imageGeneration) target.vars.IMAGE_GENERATION_PROFILE_JSON = JSON.stringify(seedreamProfile);
+}
+
+export function renderDeploymentConfig(input, env) {
+  const environment = env.DEPLOY_ENVIRONMENT;
+  if (!['staging', 'production'].includes(environment)) throw new Error('Invalid deployment environment');
+  const runtime = configuredDeploymentRuntime(input, env);
+  const account = env.CLOUDFLARE_ACCOUNT_ID;
+  const sha = env.GITHUB_SHA;
+  const workerSource = env.WORKER_SOURCE_SHA ?? sha;
+  const containerSource = env.CONTAINER_SOURCE_SHA ?? sha;
+  if (!/^[a-f0-9]{32}$/.test(account ?? '') || !/^[a-f0-9]{40}$/.test(sha ?? '') || !/^[a-f0-9]{40}$/.test(workerSource ?? '') || !/^[a-f0-9]{40}$/.test(containerSource ?? '')) throw new Error('Invalid immutable image identity');
+  const config = structuredClone(input);
+  config.main = resolve('.temp/worker-typescript/release/index.js');
+  config.no_bundle = true;
+  config.rules = [...(config.rules ?? []), { type: 'Data', globs: ['**/*.json.gz'], fallthrough: true }];
+  config.assets.directory = resolve(config.assets.directory);
+  delete config.build;
+  const target = config.env[environment];
+  target.vars = { ...target.vars, BUILD_ID: workerSource, DEPLOYMENT_ASSEMBLY_SHA: sha, DAEMON_IMAGE_SOURCE: containerSource };
+  applyWorkerRuntime(target, environment, runtime);
   for (const db of target.d1_databases) db.migrations_dir = resolve(db.migrations_dir);
   for (const container of target.containers) {
     container.image = `registry.cloudflare.com/${account}/magents-workspace:${containerSource}`;

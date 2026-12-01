@@ -4,16 +4,19 @@
 
 Cloudflare Workers tracing owns platform span IDs and instruments fetch, Durable Object,
 D1 and R2 operations. Enable `observability.traces.enabled` and structured Workers Logs
-in Wrangler. Rust calls the platform custom-span API through the small `wasm-bindgen`
-bridge in `crates/agents-worker/src/telemetry.rs`; this is not a second Worker or harness.
-The current worker-rs 0.8.7 `Context` does not expose `tracing`.
+in Wrangler. The native TypeScript backend calls `cloudflare:workers` tracing directly, or uses
+`ctx.tracing` when the invocation context is available. The archived Rust backend
+used the `wasm-bindgen` bridge in `legacy/crates/agents-worker/src/telemetry.rs`
+because worker-rs 0.8.7 did not expose that API.
 
-`NativeSpan` ends its platform span on drop, including error returns. It uses
+`startSpan`/`traced` in `apps/worker/src/telemetry.ts` close native spans in `finally`,
+including error returns; duplicate `end()` calls have no effect. The archived
+`NativeSpan` used Rust drop semantics for the same lifecycle. It uses
 `startSpan`, so it measures an operation under the current native invocation without
 pretending that later fetch operations are its children. Native automatic fetch spans
-retain platform-determined ancestry. Cloudflare currently exposes neither
-`spanContext()` nor manual parent wiring: application-generated IDs must **not** be
-written as native trace/span IDs.
+retain platform-determined ancestry. Cloudflare now exposes `spanContext()` for its native spans, but application-generated
+correlation IDs remain separate and must **not** be written as native trace/span IDs.
+See the current [custom-span API](https://developers.cloudflare.com/workers/observability/traces/custom-spans/).
 
 `TraceContext` separately supplies W3C application correlation across request,
 session and trusted workspace hops. Invalid contexts start a fresh application trace;
@@ -321,3 +324,18 @@ post-compaction input dropping to 385 tokens. It ended after Actions success and
 a twelve-second drain. No model probe was added and raw tail output was not saved.
 The received subset had no native exception, but coverage began after SDK startup;
 that observation does not prove that every unmatched invocation was error-free.
+
+## Native TypeScript acceptance
+
+`tests/worker-typescript/telemetry.test.mjs` runs the helpers in native workerd.
+It exercises the actual `ctx.tracing.startSpan` API, parser forward compatibility,
+unknown sampling-bit removal, child identity, build validation, provenance hashes,
+and bounded diagnostic fields. An injected span adapter establishes exactly-once
+closure on success and thrown errors without retaining exception payloads.
+
+The native hosted-image journey additionally sends a known incoming `traceparent`
+through the real edge router and Session actor. Its two model calls and configured
+image-service POST preserve the application trace ID while each receives a fresh
+child span ID. No arbitrary image-asset or MCP URL receives application baggage.
+These local receipts establish application propagation and span lifecycle; they do
+not claim that Cloudflare production Observability has ingested a local trace.

@@ -134,8 +134,8 @@ retained artifact). This is controlled execution, not live provider acceptance.
 The original CI journey did not run because its Worker job installed only the
 legacy SDK environment; fixing that test environment reuses the same build.
 
-The adapter slice owns `crates/agents-worker/src/search_byok.rs` and
-`crates/agents-worker/src/search_deepseek.rs`.
+The adapter slice owns `legacy/crates/agents-worker/src/search_byok.rs` and
+`legacy/crates/agents-worker/src/search_deepseek.rs`.
 Shared tool schemas, binding management, canonical item/event publication,
 operation metering and provider-result fences are integrated by the hosted-tools
 coordinator. Module wiring and actual-Wasm provider fixtures remain required;

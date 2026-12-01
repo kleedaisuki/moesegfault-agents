@@ -1,8 +1,8 @@
 # Dashboard agent routing
 
 The agent editor follows the existing secret-free contracts in
-[`agent.rs`](../crates/agents-core/src/agent.rs) and
-[`tool_services.rs`](../crates/agents-core/src/tool_services.rs). It does not
+[`agent.rs`](../legacy/crates/agents-core/src/agent.rs) and
+[`tool_services.rs`](../legacy/crates/agents-core/src/tool_services.rs). It does not
 create a second credential store or infer hosted-tool service models from the
 language-model registry.
 

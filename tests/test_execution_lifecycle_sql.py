@@ -6,7 +6,7 @@ import sqlite3
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/metering.rs").read_text(encoding="utf-8")
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/metering.rs").read_text(encoding="utf-8")
 ADMIT = re.search(r'db\.prepare\("(INSERT INTO usage_reservations[^"\n]+)"\)', SOURCE).group(1)
 END = re.search(r'db\.prepare\("(UPDATE usage_reservations SET execution_finished_at[^"\n]+)"\)', SOURCE).group(1)
 

@@ -5,8 +5,8 @@ import sqlite3
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-GRANT = re.search(r'const GRANT: &str = "(.*?)";', (ROOT / 'crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
-RESERVE = re.search(r'db.prepare\("(INSERT INTO usage_reservations .*?)"\)', (ROOT / 'crates/agents-worker/src/metering.rs').read_text(), re.S).group(1)
+GRANT = re.search(r'const GRANT: &str = "(.*?)";', (ROOT / 'legacy/crates/agents-worker/src/allowances.rs').read_text(), re.S).group(1)
+RESERVE = re.search(r'db.prepare\("(INSERT INTO usage_reservations .*?)"\)', (ROOT / 'legacy/crates/agents-worker/src/metering.rs').read_text(), re.S).group(1)
 
 
 class CleanupTests(unittest.TestCase):

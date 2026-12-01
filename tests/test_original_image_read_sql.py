@@ -7,7 +7,7 @@ import unittest
 
 from test_hosted_service_metering_sql import RESERVE, ROOT
 
-SOURCE: str = (ROOT / "crates/agents-worker/src/response_image_projection.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/response_image_projection.rs").read_text(encoding="utf-8")
 CLAIM: str = next(sql for sql in re.findall(r'\.prepare\(\s*"([^"\n]+)"', SOURCE)
                   if sql.startswith("INSERT INTO resource_observations"))
 

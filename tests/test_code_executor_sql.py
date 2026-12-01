@@ -8,7 +8,7 @@ import unittest
 
 import test_code_context_sql as fixtures
 
-SOURCE: str = (Path(__file__).resolve().parents[1] / "crates/agents-worker/src/code_contexts.rs").read_text(encoding="utf-8")
+SOURCE: str = (Path(__file__).resolve().parents[1] / "legacy/crates/agents-worker/src/code_contexts.rs").read_text(encoding="utf-8")
 CLAIM: str = next(sql for sql in re.findall(r'\.prepare\("([^"\n]+)"\)', SOURCE) if sql.startswith("WITH funded_actor"))
 
 
@@ -48,7 +48,7 @@ class CodeExecutorSqlTests(unittest.TestCase):
         self.assertIsNone(self.db.execute("SELECT 1 FROM code_contexts WHERE allocation_id='ended-run'").fetchone())
 
     def test_unused_cleanup_refund_never_discards_an_unknown_observation(self) -> None:
-        state_source: str = (Path(__file__).resolve().parents[1] / "crates/agents-worker/src/code_executor_state.rs").read_text(encoding="utf-8")
+        state_source: str = (Path(__file__).resolve().parents[1] / "legacy/crates/agents-worker/src/code_executor_state.rs").read_text(encoding="utf-8")
         release: str = re.search(r'RELEASE_UNUSED_SQL:\s*&str\s*=\s*"([^"\n]+)"', state_source).group(1)
         self.db.execute("INSERT INTO resource_observations(run_id,account_id,session_id,event_key,resource,unit,quantity,price_version,observed_at,status) VALUES('cleanup-a','a',NULL,'unknown','durable_object','wall_ms',NULL,'fixture',NULL,'pending')")
         self.db.execute(release, ("cleanup-a", "a", "3"))

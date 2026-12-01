@@ -12,7 +12,7 @@ import { createIdentityFixture } from './auth-journey.mjs';
 import { dispatchSDKFetch } from './sdk-miniflare-fetch.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 
 
 test('compiled Rust Worker: document conversion is bounded recoverable and not billed as model tokens', { timeout: 90000 }, async t => {

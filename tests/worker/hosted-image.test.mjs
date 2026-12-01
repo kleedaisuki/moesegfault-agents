@@ -14,7 +14,7 @@ import { createNativeSemanticsProvider } from './native-semantics-journey.mjs';
 import { createHostedByokImageFixture, createHostedImageProviderFixture, hostedImagePng, hostedImageProfile } from './hosted-image-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const origin = 'https://agents.test';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const imageBytes = Buffer.from(hostedImagePng, 'base64');

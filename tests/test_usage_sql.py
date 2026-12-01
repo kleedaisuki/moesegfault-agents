@@ -7,7 +7,7 @@ import sqlite3
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "crates/agents-worker/src/store.rs"
+SOURCE = ROOT / "legacy/crates/agents-worker/src/store.rs"
 QUERY = re.search(
     r'const USAGE_SUMMARY_SQL: &str = r#"(.*?)"#;',
     SOURCE.read_text(encoding="utf-8"),

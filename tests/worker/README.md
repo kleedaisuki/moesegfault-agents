@@ -1,6 +1,6 @@
 # Compiled Rust Worker integration
 
-Run after `npm ci` and `npm run build:worker`:
+Run after `npm ci` and `npm run build:worker:legacy`:
 
 ```sh
 node --test tests/worker/*.test.mjs

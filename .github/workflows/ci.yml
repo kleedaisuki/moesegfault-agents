@@ -143,6 +143,52 @@ jobs:
           path: .cache/verification/*.json
           retention-days: 14
 
+  typescript_worker:
+    name: TypeScript Worker
+    needs: changes
+    if: ${{ !inputs.diagnostic_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/dashboard/package-lock.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --prefix apps/dashboard
+      - run: npm run build:dashboard
+      - run: npm run typecheck:worker:typescript
+      - run: npm run build:worker:typescript
+      - name: Assemble the same entry with production bindings without uploading
+        run: |
+          npm run build:worker:production-preview
+          cmp .temp/worker-typescript/bundle/index.js .temp/worker-typescript/production-preview/index.js
+      - name: Check changed native Worker or fixture contracts
+        if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.tooling == 'true'
+        env:
+          MAGENTS_CURRENT_SCHEMA_PYTHON: python
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+          python -m pip install -r tests/e2e/requirements-current.lock
+          npm run test:worker:typescript
+      - name: Verify native artifact identity and production entry guards
+        run: python scripts/test_worker_artifact.py
+      - name: Seal the exact source-bound native Worker modules
+        run: python scripts/worker-artifact.py seal --bundle .temp/worker-typescript/bundle --output .temp/worker-typescript/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worker-typescript
+          path: .temp/worker-typescript/release/
+          if-no-files-found: error
+          retention-days: 7
+
   worker:
     needs: changes
     if: needs.changes.outputs.worker == 'true'
@@ -159,7 +205,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: worker
-          path: crates/agents-worker/build
+          path: legacy/crates/agents-worker/build
           run-id: ${{ needs.changes.outputs.worker_artifact_run }}
           github-token: ${{ github.token }}
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
@@ -215,7 +261,7 @@ jobs:
       - run: worker-build --release
         id: worker_release
         if: needs.changes.outputs.worker_build == 'true'
-        working-directory: crates/agents-worker
+        working-directory: legacy/crates/agents-worker
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         if: ${{ !cancelled() && (steps.worker_release.outcome == 'success' || steps.worker_reuse.outcome == 'success') }}
         with:
@@ -231,7 +277,7 @@ jobs:
         if: always() && needs.changes.outputs.worker_build == 'true' && steps.worker_bundle.outcome == 'success'
         with:
           name: worker
-          path: crates/agents-worker/build
+          path: legacy/crates/agents-worker/build
           retention-days: 7
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         if: ${{ !cancelled() && (steps.worker_bundle.outcome == 'success' || steps.worker_reuse.outcome == 'success') }}
@@ -320,6 +366,13 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
+          cache: npm
+      - name: Exercise the native TypeScript workspace adapter with the tested daemon image
+        env:
+          MAGENTS_DAEMON_IMAGE: magents-workspace:acceptance
+        run: |
+          npm ci --ignore-scripts
+          node --test tests/worker-typescript/workspace.test.mjs
       - name: Save the exact tested container for promotion
         if: needs.changes.outputs.container_build == 'true'
         run: |
@@ -434,7 +487,7 @@ jobs:
           MAGENTS_SCHEMA_PYTHON: .cache/e2e-venv/bin/python
         run: |
           set -euo pipefail
-          npm run test:worker 2>&1 | tee .temp/worker-diagnostic/worker.log
+          npm run test:worker:legacy 2>&1 | tee .temp/worker-diagnostic/worker.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

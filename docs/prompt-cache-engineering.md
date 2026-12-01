@@ -30,29 +30,29 @@ equality is an eligibility observation, not proof of a cache hit.
 
 ## Existing mechanisms and the identified failure surface
 
-- [`context_prefix.rs`](../crates/agents-worker/src/context_prefix.rs) builds one
+- [`context_prefix.rs`](../legacy/crates/agents-worker/src/context_prefix.rs) builds one
   system string from the platform sentence, pinned agent instructions and skills.
-  [`PinnedContext::resolve`](../crates/agents-core/src/context.rs) already sorts
+  [`PinnedContext::resolve`](../legacy/crates/agents-core/src/context.rs) already sorts
   tools/skills by name and version and serializes a canonical pin hash. Re-sorting
   unrelated caller-owned items every turn is neither necessary nor safe.
-- [`session_responses.rs`](../crates/agents-worker/src/session_responses.rs)
+- [`session_responses.rs`](../legacy/crates/agents-worker/src/session_responses.rs)
   in its legacy renderer appends response custom instructions to the first system string.
   A changed/removed instruction therefore changes the input before all prior
   user, assistant and tool context, even when the conversation itself is stable.
-- [`session_native.rs`](../crates/agents-worker/src/session_native.rs) already
+- [`session_native.rs`](../legacy/crates/agents-worker/src/session_native.rs) already
   keeps input/output in an operation-keyed append-only log, with replacement
   generations for compaction and immutable historical references for branches.
   This is the right state owner for transitions and their replay boundary.
-- [`auxiliary_context.rs`](../crates/agents-worker/src/auxiliary_context.rs),
-  [`session_context.rs`](../crates/agents-worker/src/session_context.rs) and the
+- [`auxiliary_context.rs`](../legacy/crates/agents-worker/src/auxiliary_context.rs),
+  [`session_context.rs`](../legacy/crates/agents-worker/src/session_context.rs) and the
   compaction adapters render related context for count/compact/history. They must
   share the same effective transition state as inference, rather than reconstruct
   an earlier prefix from the latest live configuration.
-- [`provider_anthropic.rs`](../crates/agents-worker/src/provider_anthropic.rs)
+- [`provider_anthropic.rs`](../legacy/crates/agents-worker/src/provider_anthropic.rs)
   currently collects all system/developer messages into top-level `system` and
   places an ephemeral cache marker on the first block. Adding an ordinary system
   message to its input does **not** currently create an inline cached transition.
-- [`provider_controls.rs`](../crates/agents-worker/src/provider_controls.rs)
+- [`provider_controls.rs`](../legacy/crates/agents-worker/src/provider_controls.rs)
   already rejects unsupported explicit DeepSeek caching fields instead of
   accepting a provider's silent ignore as successful execution. Preserve this
   capability discipline.

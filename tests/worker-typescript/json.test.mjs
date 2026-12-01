@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import test from 'node:test';
+import {build} from 'esbuild';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
+const root=fileURLToPath(new URL('../../',import.meta.url));
+test('native JSON preserves lexical numbers without changing JS validation types',async t=>{
+  await mkdir(path.join(root,'.temp'),{recursive:true});const directory=await mkdtemp(path.join(root,'.temp/json-journey-')),entry=path.join(directory,'worker.js');
+  await build({stdin:{contents:`import{parseJson,stringifyJson,canonicalJson,cloneJson}from'./apps/worker/src/json.ts';export default{async fetch(req){const wire=await req.text(),value=parseJson(wire);const clone=cloneJson(value);if(new URL(req.url).pathname==='/mutate')value.x=3;return Response.json({normal:stringifyJson(value),canonical:canonicalJson(value),clone:stringifyJson(clone),type:typeof value.x,arrayType:typeof value.nested?.[0],integer:Number.isInteger(value.x)})}}`,resolveDir:root},outfile:entry,bundle:true,platform:'browser',format:'esm'});
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:[{type:'ESModule',path:entry}],modulesRoot:directory,compatibilityDate:'2026-10-23',resourcePersistencePath:path.join(directory,'storage')}));t.after(()=>mf.dispose());
+  const wire='{"x":1.0,"z":9223372036854775807,"y":18446744073709551615,"nested":[1e-05,{"n":9007199254740993}],"map":{"2":2.0,"10":10.0}}';
+  const value=await(await mf.dispatchFetch('https://json.test/',{method:'POST',body:wire})).json();
+  assert.equal(value.type,'number');assert.equal(value.arrayType,'number');assert.equal(value.integer,true);
+  assert.equal(value.normal,'{"x":1.0,"z":9223372036854775807,"y":18446744073709551615,"nested":[1e-05,{"n":9007199254740993}],"map":{"2":2.0,"10":10.0}}');
+  assert.equal(value.clone,value.normal);
+  assert.equal(value.canonical,'{"map":{"10":10.0,"2":2.0},"nested":[1e-05,{"n":9007199254740993}],"x":1.0,"y":18446744073709551615,"z":9223372036854775807}');
+  const mutated=await(await mf.dispatchFetch('https://json.test/mutate',{method:'POST',body:wire})).json();
+  const unicode=await(await mf.dispatchFetch('https://json.test/',{method:'POST',body:'{"𐀀":1,"":2}'})).json();
+  assert.equal(unicode.canonical,'{"":2,"𐀀":1}');
+  assert.ok(mutated.normal.startsWith('{"x":3,'));assert.ok(mutated.clone.startsWith('{"x":1.0,'));
+});

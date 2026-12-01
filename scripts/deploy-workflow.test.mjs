@@ -5,25 +5,26 @@ import vm from 'node:vm';
 import { configuredDeploymentRuntime } from './deploy-config.mjs';
 
 const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+const nativeWorkflow = readFileSync(new URL('../.github/workflows/rewrite.yml', import.meta.url), 'utf8');
 const before = (first, second) => assert.ok(workflow.indexOf(first) >= 0 && workflow.indexOf(first) < workflow.indexOf(second), `${first} must precede ${second}`);
 
-test('image activation is additive staging configuration, never an automatic provider probe or journey', () => {
+test('image staging activation uses the native workflow, never an automatic provider probe or journey', () => {
   const code = workflow.match(/<<'REQUEST'\n([\s\S]*?)\n\s+REQUEST/)[1];
   const run = overrides => vm.runInNewContext(code, { process: { env: { DEPLOY_ENVIRONMENT: 'staging', ACCEPTANCE_PROFILE: 'none',
     RUNTIME_FEATURES: 'web_search,file_search,code_interpreter,image_generation', SOURCE_RUN: '123', GITHUB_RUN_ATTEMPT: '1', ...overrides } } });
-  assert.doesNotThrow(() => run({}));
-  assert.doesNotThrow(() => run({ RUNTIME_FEATURES: 'web_search,file_search,image_generation' }));
+  assert.throws(() => run({}), /Use Native rewrite checks/);
+  assert.throws(() => run({ RUNTIME_FEATURES: 'web_search,file_search,image_generation' }), /Use Native rewrite checks/);
   assert.throws(() => run({ DEPLOY_ENVIRONMENT: 'production' }), /staging-only/);
   assert.throws(() => run({ RUNTIME_FEATURES: 'image_generation' }), /allowlist/);
   before('Require the selected Seedream image service credential without a paid probe', 'npx wrangler d1 migrations apply');
   assert.equal(workflow.includes('node tests/e2e/hosted-image-sdk.mjs'), false);
 });
 
-test('native FileSearch workflow accepts an explicit additive Worker allowlist without selecting paid tests', () => {
+test('native FileSearch staging activation rejects the archived deployment entry point', () => {
   const code = workflow.match(/<<'REQUEST'\n([\s\S]*?)\n\s+REQUEST/)[1];
   const run = overrides => vm.runInNewContext(code, { process: { env: { DEPLOY_ENVIRONMENT: 'staging', ACCEPTANCE_PROFILE: 'none', RUNTIME_FEATURES: 'web_search,file_search', SOURCE_RUN: '123', GITHUB_RUN_ATTEMPT: '1', ...overrides } } });
-  assert.doesNotThrow(() => run({}));
-  assert.doesNotThrow(() => run({ RUNTIME_FEATURES: 'file_search' }));
+  assert.throws(() => run({}), /Use Native rewrite checks/);
+  assert.throws(() => run({ RUNTIME_FEATURES: 'file_search' }), /Use Native rewrite checks/);
   assert.throws(() => run({ RUNTIME_FEATURES: 'file_search,code_interpreter' }), /allowlist/);
   assert.throws(() => run({ DEPLOY_ENVIRONMENT: 'production' }), /staging-only/);
   assert.ok(workflow.includes('configuredDeploymentRuntime(JSON.parse(readFileSync'));
@@ -35,10 +36,15 @@ test('runtime feature workflow flags do not select or replay an acceptance famil
   const code = workflow.match(/<<'REQUEST'\n([\s\S]*?)\n\s+REQUEST/)[1];
   const run = overrides => vm.runInNewContext(code, { process: { env: { DEPLOY_ENVIRONMENT: 'staging', ACCEPTANCE_PROFILE: 'none',
     RUNTIME_FEATURES: 'web_search', SOURCE_RUN: '123', GITHUB_RUN_ATTEMPT: '1', ...overrides } } });
-  assert.doesNotThrow(() => run({}));
+  assert.throws(() => run({}), /Use Native rewrite checks/);
+  assert.throws(() => run({ ACCEPTANCE_PROFILE: 'responses-increment' }), /Use Native rewrite checks/);
+  assert.doesNotThrow(() => run({ DEPLOY_ENVIRONMENT: 'production', RUNTIME_FEATURES: 'configured' }));
   assert.throws(() => run({ RUNTIME_FEATURES: 'code_interpreter' }), /allowlist/);
   assert.throws(() => run({ DEPLOY_ENVIRONMENT: 'production' }), /staging-only/);
-  assert.ok(workflow.includes("'web_search,file_search,code_interpreter,image_generation']"));
+  assert.ok(nativeWorkflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging"));
+  assert.ok(nativeWorkflow.includes('needs: worker'));
+  assert.ok(nativeWorkflow.includes('npm run deploy:staging -- --expected-entry-sha "$EXPECTED_ENTRY_SHA"'));
+  assert.equal(nativeWorkflow.includes('tests/e2e/hosted-search-sdk.mjs'), false);
   assert.ok(workflow.includes("const accepted=profile==='none'?'not_selected'"));
   assert.equal(workflow.includes('node tests/e2e/hosted-search-sdk.mjs'), false);
   before('Require the existing selected Worker search service credential', 'npx wrangler d1 migrations apply');
@@ -49,7 +55,7 @@ test('deployment requires recomputed incremental provenance before infrastructur
   assert.ok(workflow.includes('name: incremental-plan'));
   assert.ok(workflow.includes('fetch-depth: 0'));
   assert.equal(workflow.includes("for (const name of ['changes', 'rust', 'worker', 'dashboard', 'container', 'tooling'])"), false);
-  for (const component of ['worker', 'dashboard', 'container']) assert.ok(workflow.includes(`run-id: \${{ steps.provenance.outputs.${component}_artifact_run }}`));
+  for (const component of ['dashboard', 'container']) assert.ok(workflow.includes(`run-id: \${{ steps.provenance.outputs.${component}_artifact_run }}`));
 });
 
 test('known legacy paid journeys are not automatically replayed by deployment', () => {
@@ -96,8 +102,13 @@ test('a profile cannot activate an older incompatible runner after infrastructur
   assert.ok(workflow.includes('runner.requireLiveDeploymentProvenance('));
 });
 
-test('mixed-source health and API expectations preserve the real Worker source instead of relabeling it', () => {
-  assert.ok(workflow.includes('WORKER_SOURCE_SHA: ${{ steps.provenance.outputs.worker_artifact_sha }}'));
+test('native Worker uses the current tested source while other component sources remain independent', () => {
+  assert.ok(workflow.includes('WORKER_SOURCE_SHA: ${{ github.sha }}'));
+  assert.ok(workflow.includes('python3 scripts/worker-artifact.py adopt'));
+  assert.ok(workflow.includes('name: worker-typescript'));
+  assert.ok(workflow.includes('run-id: ${{ inputs.source_run }}'));
+  before('Verify the same-source TypeScript Worker CI and artifact identity', 'npx wrangler d1 migrations apply');
+  before('Verify all native modules and attach their independent provenance', 'npx wrangler d1 migrations apply');
   assert.ok(workflow.includes('--arg build "$WORKER_SOURCE_SHA"'));
   assert.ok(workflow.includes('MAGENTS_TEST_EXPECTED_BUILD: ${{ steps.provenance.outputs.worker_artifact_sha }}'));
   assert.ok(workflow.includes('MAGENTS_TEST_ASSEMBLY_SOURCE: ${{ github.sha }}'));

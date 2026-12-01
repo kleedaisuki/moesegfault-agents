@@ -19,7 +19,7 @@ class DocumentObservationTests(unittest.TestCase):
         db.execute("INSERT INTO accounts VALUES('owner')")
         digest: str = "a" * 64
         db.execute("INSERT INTO file_search_extractions(account_id,vector_store_id,file_id,generation,source_sha256,status,created_at_ms) VALUES('owner','store','file','generation',?,'dispatched',0)", (digest,))
-        source: str = (ROOT / "crates/agents-worker/src/file_document.rs").read_text(encoding="utf-8")
+        source: str = (ROOT / "legacy/crates/agents-worker/src/file_document.rs").read_text(encoding="utf-8")
         sql: str = next(statement for statement in re.findall(r'\.prepare\("([^"\n]+)"\)', source) if statement.startswith("UPDATE file_search_extractions SET diagnostics_json"))
         observed: str = json.dumps({"status":422,"request_id":"native-1","phase":"http_error","input_bytes":593,"response_bytes":127})
         arguments: dict[str, str] = {"1":"owner","2":"store","3":"file","4":"generation","5":digest,"6":observed}

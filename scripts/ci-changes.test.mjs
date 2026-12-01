@@ -9,7 +9,7 @@ test('dashboard does not rebuild Rust or containers', () => {
   assert.deepEqual(affected(['apps/dashboard/src/App.tsx']), { rust: false, worker: false, dashboard: true, container: false, tooling: false });
 });
 test('shared contracts verify native and wasm without container rebuild', () => {
-  const result = affected(['crates/agents-core/src/session.rs']);
+  const result = affected(['legacy/crates/agents-core/src/session.rs']);
   assert.ok(result.rust && result.worker && !result.container);
 });
 

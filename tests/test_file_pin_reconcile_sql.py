@@ -10,8 +10,8 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/space_pin_reconcile.rs").read_text(encoding="utf-8")
-PINS = (ROOT / "crates/agents-worker/src/space_pins.rs").read_text(encoding="utf-8")
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/space_pin_reconcile.rs").read_text(encoding="utf-8")
+PINS = (ROOT / "legacy/crates/agents-worker/src/space_pins.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:

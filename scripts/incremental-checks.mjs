@@ -6,12 +6,14 @@ import { pathToFileURL } from 'node:url';
 
 const SHA = /^[a-f0-9]{40}$/;
 const OUTPUT = '.cache/verification';
+const cratePaths = (...crates) => crates.flatMap(crate => [`crates/${crate}`, `legacy/crates/${crate}`]);
+const workerSources = cratePaths('agents-worker').map(dir => `${dir}/src`);
 const COMPONENTS = {
-  worker: ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'crates/agents-worker', 'crates/agents-core', 'crates/agents-auth', 'third_party', 'wrangler.jsonc', 'scripts/bundle-worker.mjs', 'package.json', 'package-lock.json'],
-  native: ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'crates/agents-core', 'crates/agents-auth', 'crates/magents', 'crates/workspace-daemon'],
+  worker: ['apps/worker', 'scripts/worker-typescript.py', 'scripts/worker-artifact.py', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', ...cratePaths('agents-worker', 'agents-core', 'agents-auth'), 'third_party', 'legacy/third_party', 'wrangler.jsonc', 'scripts/bundle-worker.mjs', 'package.json', 'package-lock.json'],
+  native: ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', ...cratePaths('agents-core', 'agents-auth', 'magents', 'workspace-daemon')],
   container: ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'crates/workspace-daemon', 'container', '.dockerignore'],
   dashboard: ['apps/dashboard'],
-  tooling: ['scripts', 'tests/e2e', 'tests/fixtures', 'package.json', 'package-lock.json'],
+  tooling: ['scripts', 'tests/e2e', 'tests/fixtures', 'tests/worker-typescript', 'package.json', 'package-lock.json'],
 };
 const JOBS = { worker: 'worker', native: 'rust', container: 'container', dashboard: 'dashboard', tooling: 'tooling' };
 const ARTIFACTS = { worker: 'worker', container: 'container-image', dashboard: 'dashboard' };
@@ -57,15 +59,15 @@ export function dynamicContextChangedLines(file, diff) {
 }
 
 function dynamicContextFixtureHunkOnly(file, changes) {
-  if (!/^crates\/(?:agents-core|agents-worker)\/src\/.*\.rs$/.test(file) || !changes.length) return false;
+  if (!/^(?:legacy\/)?crates\/(?:agents-core|agents-worker)\/src\/.*\.rs$/.test(file) || !changes.length) return false;
   const fields = {
-    'crates/agents-worker/src/configuration.rs': /^\+\s*(?:active:\s*Default::default\(\)|(?:guidance_digest|catalog_digest):\s*None),\s*$/,
-    'crates/agents-worker/src/prompt_context.rs': /^\+\s*(?:active:\s*Default::default\(\)|guidance_digest:\s*None),\s*$/,
-    'crates/agents-worker/src/session.rs': /^\+\s*(?:registered_catalog:\s*None|registered_calls:\s*Default::default\(\)),\s*$/,
+    'legacy/crates/agents-worker/src/configuration.rs': /^\+\s*(?:active:\s*Default::default\(\)|(?:guidance_digest|catalog_digest):\s*None),\s*$/,
+    'legacy/crates/agents-worker/src/prompt_context.rs': /^\+\s*(?:active:\s*Default::default\(\)|guidance_digest:\s*None),\s*$/,
+    'legacy/crates/agents-worker/src/session.rs': /^\+\s*(?:registered_catalog:\s*None|registered_calls:\s*Default::default\(\)),\s*$/,
   };
   const additions = changes.filter(line => line.startsWith('+'));
   const removals = changes.filter(line => line.startsWith('-'));
-  const emptyField = line => /^\+\s*context_layout:\s*None,\s*$/.test(line) || fields[file]?.test(line);
+  const emptyField = line => /^\+\s*context_layout:\s*None,\s*$/.test(line) || fields[file.startsWith('legacy/') ? file : `legacy/${file}`]?.test(line);
   const metadata = additions.filter(emptyField);
   if (!metadata.length) return false;
   const remaining = additions.filter(line => !emptyField(line));
@@ -80,7 +82,7 @@ function dynamicContextFixtureHunkOnly(file, changes) {
 }
 
 export function sessionConfigurationFixtureOnly(file, diff) {
-  if (file !== 'crates/agents-worker/src/telemetry.rs') return false;
+  if (!/^(?:legacy\/)?crates\/agents-worker\/src\/telemetry\.rs$/.test(file)) return false;
   const lines = diff.split('\n').filter(line => /^[+-]/.test(line) && !/^(?:---|\+\+\+)/.test(line));
   // The existing provenance fixture only gains the newly optional Session field.
   // Its behavior is unchanged; --lib --no-run still compiles the whole fixture.
@@ -176,9 +178,9 @@ export function rustTestArguments(crate, name, file) {
 export function selections(source, base, files) {
   const checks = { rust: [], worker: [], dashboard: [], container: [], tooling: [], current_sdk: [] };
   for (const file of files) {
-    if (file.endsWith('.rs') && file.startsWith('crates/')) {
-      const crate = file.split('/')[1];
-      const fixtureOnly = file === 'crates/agents-worker/src/telemetry.rs'
+    const crate = /^(?:legacy\/)?crates\/([^/]+)\/.*\.rs$/.exec(file)?.[1];
+    if (crate) {
+      const fixtureOnly = file.endsWith('/agents-worker/src/telemetry.rs')
         && sessionConfigurationFixtureOnly(file, git('diff', '--unified=0', base, source, '--', file));
       const names = fixtureOnly ? [] : changedRustTests(read(source, file), changedLines(source, base, file));
       const job = crate === 'agents-worker' ? 'worker' : 'rust';
@@ -265,11 +267,11 @@ function remediation(source, check) {
   return selected;
 }
 
-const CHECK_COMMON = ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'crates/agents-worker/Cargo.toml', 'crates/agents-core', 'crates/agents-auth', 'crates/agents-worker/src/util.rs', 'crates/agents-worker/src/resources.rs'];
+const CHECK_COMMON = ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'legacy/crates/agents-worker/Cargo.toml', 'legacy/crates/agents-core', 'legacy/crates/agents-auth', 'legacy/crates/agents-worker/src/util.rs', 'legacy/crates/agents-worker/src/resources.rs'];
 const TOOL_CHECK_INPUTS = {
-  'dynamic-context-selection.test.mjs': ['scripts/incremental-checks.mjs', 'tests/worker/dynamic-context-journey.mjs', 'crates/agents-worker/src/registered_tools.rs'],
-  'paid-route-policy.test.mjs': ['tests/e2e/paid-route-policy.mjs', 'crates/agents-worker/src/provider.rs', 'crates/agents-worker/src/provider_config.rs', 'wrangler.jsonc'],
-  'test_paid_route_policy.py': ['tests/e2e/paid_route_policy.py', 'tests/e2e/conftest.py', 'crates/agents-worker/src/provider.rs', 'crates/agents-worker/src/provider_config.rs', 'wrangler.jsonc'],
+  'dynamic-context-selection.test.mjs': ['scripts/incremental-checks.mjs', 'tests/worker/dynamic-context-journey.mjs', 'legacy/crates/agents-worker/src/registered_tools.rs'],
+  'paid-route-policy.test.mjs': ['tests/e2e/paid-route-policy.mjs', 'legacy/crates/agents-worker/src/provider.rs', 'legacy/crates/agents-worker/src/provider_config.rs', 'wrangler.jsonc'],
+  'test_paid_route_policy.py': ['tests/e2e/paid_route_policy.py', 'tests/e2e/conftest.py', 'legacy/crates/agents-worker/src/provider.rs', 'legacy/crates/agents-worker/src/provider_config.rs', 'wrangler.jsonc'],
   'test_current_responses_sdk_contract.py': ['tests/e2e/current_responses_sdk.py', 'tests/e2e/response_checks.py', 'tests/e2e/validate_responses_wire.py', 'tests/e2e/requirements-current.lock'],
   'test_full_responses_sdk_contract.mjs': ['tests/e2e/full-responses-sdk.mjs', 'tests/e2e/paid-route-policy.mjs', 'tests/e2e/current_responses_sdk.py', 'tests/e2e/requirements-current.lock'],
   'test_deepseek_usage_probe.py': ['scripts/deepseek-usage-probe.py'],
@@ -287,11 +289,11 @@ export function checkInputPaths(source, check, runGit = git) {
   const direct = check.argv.find(argument => /^(?:tests|scripts|apps)\/.*\.(?:py|mjs|[jt]sx?)(?:::|$)/.test(argument))?.split('::')[0];
   if (check.argv[0] === 'cargo') {
     const crate = check.argv[check.argv.indexOf('-p') + 1];
-    if (crate !== 'agents-worker') return ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', `crates/${crate}`, 'crates/agents-core', 'crates/agents-auth'];
+    if (crate !== 'agents-worker') return ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', ...cratePaths(crate, 'agents-core', 'agents-auth')];
     let own = check.source_file;
     if (!own) {
       const name = check.id.split(':').at(-1);
-      own = runGit('grep', '-l', '-E', `fn[[:space:]]+${name}[[:space:]]*[(]`, source, '--', 'crates/agents-worker/src').split('\n')[0]?.slice(41);
+      own = runGit('grep', '-l', '-E', `fn[[:space:]]+${name}[[:space:]]*[(]`, source, '--', ...workerSources).split('\n')[0]?.slice(41);
     }
     if (!own) throw Error(`Cannot bind Rust check source: ${check.id}`);
     const base = path.basename(own);
@@ -306,9 +308,9 @@ export function checkInputPaths(source, check, runGit = git) {
     ];
     const pattern = groups.find(([match]) => match.test(base))?.[1];
     const key = `${source}:worker-files`;
-    if (!checkFiles.has(key)) checkFiles.set(key, runGit('ls-tree', '-r', '--name-only', source, '--', 'crates/agents-worker/src').split('\n').filter(Boolean));
+    if (!checkFiles.has(key)) checkFiles.set(key, runGit('ls-tree', '-r', '--name-only', source, '--', ...workerSources).split('\n').filter(Boolean));
     const files = pattern ? checkFiles.get(key).filter(file => pattern.test(file)) : checkFiles.get(key);
-    return [...new Set([...CHECK_COMMON, own, ...files, ...(base.startsWith('deepseek_tokenizer') ? ['third_party/deepseek-recipe', 'tests/fixtures/deepseek-token-count.json', 'tests/fixtures/deepseek-image-count.json'] : [])])].sort();
+    return [...new Set([...CHECK_COMMON, own, ...files, ...(base.startsWith('deepseek_tokenizer') ? ['legacy/third_party/deepseek-recipe', 'tests/fixtures/deepseek-token-count.json', 'tests/fixtures/deepseek-image-count.json'] : [])])].sort();
   }
   if (direct?.startsWith('apps/dashboard/')) return [...COMPONENTS.dashboard, 'package.json', 'package-lock.json'];
   if (direct?.startsWith('tests/worker/')) return [...COMPONENTS.worker, 'migrations', 'tests/worker', 'tests/e2e/response_checks.py', 'tests/e2e/validate_responses_wire.py', 'tests/e2e/requirements.lock'];
@@ -403,7 +405,7 @@ export function plan(source, baselines, containerScope = 'incremental', verifica
     if (component === 'native') {
       nativePackages = artifactFiles.some(file => /^(Cargo\.(lock|toml)|rust-toolchain\.toml)$/.test(file))
         ? ['agents-core', 'agents-auth', 'magents', 'workspace-daemon']
-        : [...new Set(artifactFiles.map(file => /^crates\/(agents-core|agents-auth|magents|workspace-daemon)\//.exec(file)?.[1]).filter(Boolean))].sort();
+        : [...new Set(artifactFiles.map(file => /^(?:legacy\/)?crates\/(agents-core|agents-auth|magents|workspace-daemon)\//.exec(file)?.[1]).filter(Boolean))].sort();
     }
     for (const file of artifactFiles) changedFiles.add(file);
     const selected = selections(source, selection.source_sha, files);
@@ -446,7 +448,7 @@ export function executedTests(argv, output) {
 }
 
 export function historyCompileRequired(plan) {
-  return plan.changed_files.includes('crates/agents-worker/tests/history_perf.rs');
+  return plan.changed_files.includes('legacy/crates/agents-worker/tests/history_perf.rs');
 }
 
 export function runChecks(receipt, job, execute = spawnSync, directory = OUTPUT) {

@@ -8,7 +8,7 @@ import unittest
 from typing import Any
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-VENDOR: Path = ROOT / 'third_party/deepseek-recipe'
+VENDOR: Path = ROOT / 'legacy/third_party/deepseek-recipe'
 
 
 class TokenizerAssets(unittest.TestCase):

@@ -6,7 +6,7 @@ import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
 QUERIES = re.findall(r'"(SELECT config_snapshot_json AS payload FROM sessions [^"\n]+)"', SOURCE)
 AGENT_QUERY = next(sql for sql in QUERIES if "AND agent_id=?" in sql)
 OWNER_QUERY = next(sql for sql in QUERIES if "WHERE account_id=? ORDER BY" in sql)

@@ -12,7 +12,7 @@ import { createNativeSemanticsProvider, collectNativeEvents } from './native-sem
 import { createMcpTransport, runMcpApprovalJourney, runMcpDeferredJourney, runMcpDeniedAndUnknown, runMcpApprovalReuse, runMcpLegacyJourney, runMcpDescriptionJourney } from './mcp-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 async function migrate(db) {
   for (const name of (await readdir(path.join(root, 'migrations'))).filter(name => name.endsWith('.sql')).sort()) {
     const sql = await readFile(path.join(root, 'migrations', name), 'utf8');

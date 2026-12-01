@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 mkdirSync('.cache', { recursive: true });
 const config = {
   name: 'agents-bundle-check',
-  main: resolve('crates/agents-worker/build/worker/shim.mjs'),
+  main: resolve('legacy/crates/agents-worker/build/worker/shim.mjs'),
   compatibility_date: '2026-10-23',
 };
 writeFileSync('.cache/bundle-check.json', JSON.stringify(config));

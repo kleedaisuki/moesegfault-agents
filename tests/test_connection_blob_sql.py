@@ -9,7 +9,7 @@ import sqlite3
 import unittest
 
 ROOT: pathlib.Path = pathlib.Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/workspace_blobs.rs").read_text(encoding="utf-8")
 QUERIES: list[str] = re.findall(r'\.prepare\("([^"\n]+)"\)', SOURCE)
 BIND: str = next(sql for sql in QUERIES if "lease_until_ms=MIN(" in sql)
 RELEASE: str = next(sql for sql in QUERIES if sql.startswith("DELETE FROM workspace_blob_refs WHERE account_id=? AND kind='fork-transfer'"))
@@ -63,7 +63,7 @@ class ConnectionBlobTests(unittest.TestCase):
             self.bind("foreign", "response", 1000, owner="b")
 
     def test_private_seal_never_uses_a_permanent_response_holder(self) -> None:
-        archives: str = (ROOT / "crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
+        archives: str = (ROOT / "legacy/crates/agents-worker/src/workspace_archives.rs").read_text(encoding="utf-8")
         private: str = archives[archives.index("pub(crate) async fn seal_connection_archive("):archives.index("/// Admission has not reserved")]
         self.assertIn("blobs::bind_connection", private)
         self.assertIn("self.seal_archive().await?", private)

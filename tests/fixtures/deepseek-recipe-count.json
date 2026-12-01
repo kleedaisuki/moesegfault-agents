@@ -1,0 +1,2644 @@
+{
+  "reference": "pinned Rust deepseek-recipe 0.2.0 + tokenizers==0.23.2",
+  "recipe_revision": "935817c66f5d6e64838f419692545f06787e485f",
+  "api_calls": 0,
+  "fixtures": [
+    {
+      "name": "v41-default-thinking",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "Hello!"
+          }
+        ],
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"Hello!\"}],\"model\":\"deepseek-flash\"}",
+      "input_tokens": 32,
+      "prompt_sha256": "1929b5f4caf9c70027d6b8b46bf67d59ebce6f12a166a176d52f5ff6b14e46b7"
+    },
+    {
+      "name": "v41-roles",
+      "body": {
+        "instructions": "Fixed system",
+        "input": [
+          {
+            "role": "system",
+            "content": "one"
+          },
+          {
+            "role": "developer",
+            "content": "two"
+          },
+          {
+            "role": "user",
+            "content": "三"
+          },
+          {
+            "role": "user",
+            "content": "four"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"instructions\":\"Fixed system\",\"input\":[{\"role\":\"system\",\"content\":\"one\"},{\"role\":\"developer\",\"content\":\"two\"},{\"role\":\"user\",\"content\":\"三\"},{\"role\":\"user\",\"content\":\"four\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 14,
+      "prompt_sha256": "d8622cd98008dc4675c20820e5b52d388f7d9826c6ac11a4a9e8501d8447d6bc"
+    },
+    {
+      "name": "v41-reasoning-low",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "reasoning": {
+          "effort": "low"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"reasoning\":{\"effort\":\"low\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 31,
+      "prompt_sha256": "a1985ac9f8739ae1f618c4585d91454d1de9e9278ee29609de72fad14512cfe5"
+    },
+    {
+      "name": "v41-reasoning-max",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "reasoning": {
+          "effort": "max"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"reasoning\":{\"effort\":\"max\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 31,
+      "prompt_sha256": "ac1cc915521edbb9931b3ce45dd94dbe18e9447580e1ac5c5bc75ab35b5b0ad0"
+    },
+    {
+      "name": "v41-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 278,
+      "prompt_sha256": "156815a14adc247371a67d0d72ba43a11dc8df138b1a62200b9d498ab4301b79"
+    },
+    {
+      "name": "v41-strict-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "strict": true,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string",
+                  "description": "desc"
+                },
+                "a": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"strict\":true,\"parameters\":{\"type\":\"object\",\"properties\":{\"b\":{\"type\":\"string\",\"description\":\"desc\"},\"a\":{\"type\":\"integer\"}}}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 282,
+      "prompt_sha256": "7979bfa9e6ea0cbac205e3a8d67925d14b04c58aeee4a08ba0fce1656ddee185"
+    },
+    {
+      "name": "v41-missing-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 234,
+      "prompt_sha256": "95456b2f6d71cf660d26072fa197d7310e1bd593252a1603cb2708bc889ec668"
+    },
+    {
+      "name": "v41-strict-missing-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "strict": true
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"strict\":true}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 253,
+      "prompt_sha256": "a27ff71cf36c5456eebdfbd0fcc871309dbde3028c5c910a3fdeeeb4247bb5bc"
+    },
+    {
+      "name": "v41-namespace",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "namespace",
+            "name": "ns",
+            "description": "namespace description",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock",
+                "description": "Current time 雪",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "zone": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "zone"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"namespace\",\"name\":\"ns\",\"description\":\"namespace description\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}]}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 283,
+      "prompt_sha256": "4ba5e24953d7baac51e070b2e380555987743b3900c0f1945175699611c9d634"
+    },
+    {
+      "name": "v41-namespace-collision",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "ns::clock"
+          },
+          {
+            "type": "namespace",
+            "name": "ns",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock",
+                "description": "Current time 雪",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "zone": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "zone"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"ns::clock\"},{\"type\":\"namespace\",\"name\":\"ns\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}]}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "error": "Invalid 'tools[0].name': string does not match pattern. Expected a string that matches the pattern '^[a-zA-Z0-9_-]+$'."
+    },
+    {
+      "name": "v41-choice-none",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"tool_choice\":\"none\",\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 6,
+      "prompt_sha256": "39725f4cd4a4ff653d4057cb7dc77f23fe724626de368af4e8fd848ef6b26158"
+    },
+    {
+      "name": "v41-choice-required",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"tool_choice\":\"required\",\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 283,
+      "prompt_sha256": "aa2371fe3de2e7a7324f2b02b7211eb7579f1dc89b58b640325dae96db53b093"
+    },
+    {
+      "name": "v41-json-object",
+      "body": {
+        "input": "Reply in JSON",
+        "text": {
+          "format": {
+            "type": "json_object"
+          }
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Reply in JSON\",\"text\":{\"format\":{\"type\":\"json_object\"}},\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 31,
+      "prompt_sha256": "ee28bed526dd615d50c958f8b16552af1c3ee76c901d2005df1cfaf91933b0ea"
+    },
+    {
+      "name": "v41-json-schema",
+      "body": {
+        "input": "Reply",
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "test",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e-05
+                }
+              }
+            }
+          }
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Reply\",\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"test\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-05}}}}},\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 50,
+      "prompt_sha256": "f674c2535eb83bab1484a7dae0cd3881a2982c789f19a297940a5da9dbdba0b9"
+    },
+    {
+      "name": "v41-assistant-history",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "first"
+          },
+          {
+            "type": "reasoning",
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "thought"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": "answer <｜ref｜>data<｜/ref｜>"
+          },
+          {
+            "role": "user",
+            "content": "next"
+          }
+        ],
+        "reasoning": {
+          "effort": "high"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"first\"},{\"type\":\"reasoning\",\"content\":[{\"type\":\"reasoning_text\",\"text\":\"thought\"}]},{\"role\":\"assistant\",\"content\":\"answer <｜ref｜>data<｜/ref｜>\"},{\"role\":\"user\",\"content\":\"next\"}],\"reasoning\":{\"effort\":\"high\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 41,
+      "prompt_sha256": "5315cc82d470206749338899b86d6d605d7d0b351849d21d6f31c72e1971d0c8"
+    },
+    {
+      "name": "v41-assistant-merge",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "first"
+          },
+          {
+            "role": "assistant",
+            "content": "one"
+          },
+          {
+            "role": "assistant",
+            "content": "two"
+          },
+          {
+            "role": "user",
+            "content": "next"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"first\"},{\"role\":\"assistant\",\"content\":\"one\"},{\"role\":\"assistant\",\"content\":\"two\"},{\"role\":\"user\",\"content\":\"next\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 13,
+      "prompt_sha256": "9af3ba38180728eeef6fd590eac60b1e0096b8e6996affd6ededf8907531a530"
+    },
+    {
+      "name": "v41-function-loop",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "time?"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_a",
+            "name": "clock",
+            "arguments": "{\"zone\":\"UTC\",\"values\":[1,true]}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_a",
+            "output": "now"
+          },
+          {
+            "role": "user",
+            "content": "next"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"time?\"},{\"type\":\"function_call\",\"call_id\":\"call_a\",\"name\":\"clock\",\"arguments\":\"{\\\"zone\\\":\\\"UTC\\\",\\\"values\\\":[1,true]}\"},{\"type\":\"function_call_output\",\"call_id\":\"call_a\",\"output\":\"now\"},{\"role\":\"user\",\"content\":\"next\"}],\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 348,
+      "prompt_sha256": "7ba1b8d925d2663c29cbfefd8759a4815c379cebd626cf0e24f29dce1f967672"
+    },
+    {
+      "name": "v41-parallel-functions",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "time?"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_b",
+            "name": "clock",
+            "arguments": "{\"zone\":\"Asia/Tokyo\"}"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_a",
+            "name": "clock",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_b",
+            "output": "B"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_a",
+            "output": "A"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "high"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"time?\"},{\"type\":\"function_call\",\"call_id\":\"call_b\",\"name\":\"clock\",\"arguments\":\"{\\\"zone\\\":\\\"Asia/Tokyo\\\"}\"},{\"type\":\"function_call\",\"call_id\":\"call_a\",\"name\":\"clock\",\"arguments\":\"{}\"},{\"type\":\"function_call_output\",\"call_id\":\"call_b\",\"output\":\"B\"},{\"type\":\"function_call_output\",\"call_id\":\"call_a\",\"output\":\"A\"}],\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"high\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 374,
+      "prompt_sha256": "dbe8fbc826e330137db4cb3567479e2977a5e1371a41fe78c10a1096582579ee"
+    },
+    {
+      "name": "v41-tool-search",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "search tools"
+          },
+          {
+            "type": "tool_search_call",
+            "execution": "client",
+            "call_id": "search1",
+            "arguments": {
+              "query": "clock"
+            }
+          },
+          {
+            "type": "tool_search_output",
+            "execution": "client",
+            "call_id": "search1",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock",
+                "description": "Current time 雪",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "zone": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "zone"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "type": "tool_search",
+            "execution": "client",
+            "description": "Find tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"search tools\"},{\"type\":\"tool_search_call\",\"execution\":\"client\",\"call_id\":\"search1\",\"arguments\":{\"query\":\"clock\"}},{\"type\":\"tool_search_output\",\"execution\":\"client\",\"call_id\":\"search1\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}]}],\"tools\":[{\"type\":\"tool_search\",\"execution\":\"client\",\"description\":\"Find tools\",\"parameters\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\"}}}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 426,
+      "prompt_sha256": "78151e29093d722bdbe9a34c790171ad324a5686d445ba48f4e02bf8235c037b"
+    },
+    {
+      "name": "v41-apply-patch",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "edit file"
+          },
+          {
+            "type": "custom_tool_call",
+            "call_id": "patch1",
+            "name": "apply_patch",
+            "input": "*** Begin Patch\n*** End Patch"
+          },
+          {
+            "type": "custom_tool_call_output",
+            "call_id": "patch1",
+            "output": "done"
+          }
+        ],
+        "tools": [
+          {
+            "type": "custom",
+            "name": "apply_patch"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"edit file\"},{\"type\":\"custom_tool_call\",\"call_id\":\"patch1\",\"name\":\"apply_patch\",\"input\":\"*** Begin Patch\\n*** End Patch\"},{\"type\":\"custom_tool_call_output\",\"call_id\":\"patch1\",\"output\":\"done\"}],\"tools\":[{\"type\":\"custom\",\"name\":\"apply_patch\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 1143,
+      "prompt_sha256": "75566763ea13f54b36c5e5e3e4744e968917d974a039d70799549099c1a42f79"
+    },
+    {
+      "name": "v41-invalid-required-thinking",
+      "body": {
+        "input": "clock",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "reasoning": {
+          "effort": "high"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"clock\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"tool_choice\":\"required\",\"reasoning\":{\"effort\":\"high\"},\"model\":\"deepseek-flash\"}",
+      "error": "Thinking mode does not support this tool_choice"
+    },
+    {
+      "name": "v41-invalid-missing-call",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "time?"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_a",
+            "name": "clock",
+            "arguments": "{}"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"time?\"},{\"type\":\"function_call\",\"call_id\":\"call_a\",\"name\":\"clock\",\"arguments\":\"{}\"}],\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "error": "No tool output found for tool call call_a."
+    },
+    {
+      "name": "v41-json-float-integer",
+      "body": {
+        "input": "Reply",
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "test",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.0
+                }
+              }
+            }
+          }
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-flash"
+      },
+      "wire": "{\"input\":\"Reply\",\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"test\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.0}}}}},\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-flash\"}",
+      "input_tokens": 49,
+      "prompt_sha256": "9e3a65bce7d322fc4778b3fe8bffde2fa8d45d645818b33af42fc6c878aa7ca2"
+    },
+    {
+      "name": "v4-default-thinking",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "Hello!"
+          }
+        ],
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"Hello!\"}],\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 85,
+      "prompt_sha256": "ae113af873ffc4c24d846b05af4897b4bc570ee5822c134af2044dfd3fb76d7b"
+    },
+    {
+      "name": "v4-roles",
+      "body": {
+        "instructions": "Fixed system",
+        "input": [
+          {
+            "role": "system",
+            "content": "one"
+          },
+          {
+            "role": "developer",
+            "content": "two"
+          },
+          {
+            "role": "user",
+            "content": "三"
+          },
+          {
+            "role": "user",
+            "content": "four"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"instructions\":\"Fixed system\",\"input\":[{\"role\":\"system\",\"content\":\"one\"},{\"role\":\"developer\",\"content\":\"two\"},{\"role\":\"user\",\"content\":\"三\"},{\"role\":\"user\",\"content\":\"four\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 13,
+      "prompt_sha256": "fd630666ff6d7595ae7a86919b5d7c99d6204b214b55c1ae4c12474a4219f09f"
+    },
+    {
+      "name": "v4-reasoning-low",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "reasoning": {
+          "effort": "low"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"reasoning\":{\"effort\":\"low\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 5,
+      "prompt_sha256": "a6fa0c69a02bebdd30b714d83d0e81ca7b6fd0d791fa679fe03256c512684224"
+    },
+    {
+      "name": "v4-reasoning-max",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ],
+        "reasoning": {
+          "effort": "max"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"reasoning\":{\"effort\":\"max\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 97,
+      "prompt_sha256": "c373b4e8c82cedafefa1bffc30c19d761dec03219e83a82a8f4449952948b70e"
+    },
+    {
+      "name": "v4-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 287,
+      "prompt_sha256": "4bc0e5e9cde1c07fd68d80b092b77c580f9a87b6296b4556084f2f67ef82ebf8"
+    },
+    {
+      "name": "v4-strict-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "strict": true,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string",
+                  "description": "desc"
+                },
+                "a": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"strict\":true,\"parameters\":{\"type\":\"object\",\"properties\":{\"b\":{\"type\":\"string\",\"description\":\"desc\"},\"a\":{\"type\":\"integer\"}}}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 291,
+      "prompt_sha256": "290395ea9089c5ae6212ef32c2a16cdcfc78275a7811da8e3ac7c90dedd8ddd3"
+    },
+    {
+      "name": "v4-missing-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 243,
+      "prompt_sha256": "0ceeb603f463d97e1f1adab6125c97d89537a72f1c0c0b77f0b27aff975b5f5f"
+    },
+    {
+      "name": "v4-strict-missing-schema",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "strict": true
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"strict\":true}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 262,
+      "prompt_sha256": "01d1e869f3516d8ce230cb37c30d45e93dff7fc61ac5f6be7d3773ef84ba0a94"
+    },
+    {
+      "name": "v4-namespace",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "namespace",
+            "name": "ns",
+            "description": "namespace description",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock",
+                "description": "Current time 雪",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "zone": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "zone"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"namespace\",\"name\":\"ns\",\"description\":\"namespace description\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}]}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 289,
+      "prompt_sha256": "953d5c60e774ce92e071fb81ef91eb888020b8bbe5759f5f32f62791588eebd4"
+    },
+    {
+      "name": "v4-namespace-collision",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "ns::clock"
+          },
+          {
+            "type": "namespace",
+            "name": "ns",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock",
+                "description": "Current time 雪",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "zone": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "zone"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"ns::clock\"},{\"type\":\"namespace\",\"name\":\"ns\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}]}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "error": "Invalid 'tools[0].name': string does not match pattern. Expected a string that matches the pattern '^[a-zA-Z0-9_-]+$'."
+    },
+    {
+      "name": "v4-choice-none",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"tool_choice\":\"none\",\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 6,
+      "prompt_sha256": "39725f4cd4a4ff653d4057cb7dc77f23fe724626de368af4e8fd848ef6b26158"
+    },
+    {
+      "name": "v4-choice-required",
+      "body": {
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"tool_choice\":\"required\",\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 294,
+      "prompt_sha256": "ee7c2831554ba41a780ceb1fe748c2006cbb0742113053c42044a96bcc995d57"
+    },
+    {
+      "name": "v4-json-object",
+      "body": {
+        "input": "Reply in JSON",
+        "text": {
+          "format": {
+            "type": "json_object"
+          }
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Reply in JSON\",\"text\":{\"format\":{\"type\":\"json_object\"}},\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 28,
+      "prompt_sha256": "e43149bcb0e6ad562a2abf61c0102d718de3e273b602c055e308557df2050353"
+    },
+    {
+      "name": "v4-json-schema",
+      "body": {
+        "input": "Reply",
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "test",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e-05
+                }
+              }
+            }
+          }
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Reply\",\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"test\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-05}}}}},\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 49,
+      "prompt_sha256": "3e2108c4d3bc0ab247f548a7afcf8c0cd20e5d5ef82acf56c2512e1b4d617f52"
+    },
+    {
+      "name": "v4-assistant-history",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "first"
+          },
+          {
+            "type": "reasoning",
+            "content": [
+              {
+                "type": "reasoning_text",
+                "text": "thought"
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": "answer <｜ref｜>data<｜/ref｜>"
+          },
+          {
+            "role": "user",
+            "content": "next"
+          }
+        ],
+        "reasoning": {
+          "effort": "high"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"first\"},{\"type\":\"reasoning\",\"content\":[{\"type\":\"reasoning_text\",\"text\":\"thought\"}]},{\"role\":\"assistant\",\"content\":\"answer <｜ref｜>data<｜/ref｜>\"},{\"role\":\"user\",\"content\":\"next\"}],\"reasoning\":{\"effort\":\"high\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 94,
+      "prompt_sha256": "ffb206c9c751174b5c3fe87bb56238158117bce31d53e147a3fca28d0a88e9fb"
+    },
+    {
+      "name": "v4-assistant-merge",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "first"
+          },
+          {
+            "role": "assistant",
+            "content": "one"
+          },
+          {
+            "role": "assistant",
+            "content": "two"
+          },
+          {
+            "role": "user",
+            "content": "next"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"first\"},{\"role\":\"assistant\",\"content\":\"one\"},{\"role\":\"assistant\",\"content\":\"two\"},{\"role\":\"user\",\"content\":\"next\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 13,
+      "prompt_sha256": "9af3ba38180728eeef6fd590eac60b1e0096b8e6996affd6ededf8907531a530"
+    },
+    {
+      "name": "v4-function-loop",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "time?"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_a",
+            "name": "clock",
+            "arguments": "{\"zone\":\"UTC\",\"values\":[1,true]}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_a",
+            "output": "now"
+          },
+          {
+            "role": "user",
+            "content": "next"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"time?\"},{\"type\":\"function_call\",\"call_id\":\"call_a\",\"name\":\"clock\",\"arguments\":\"{\\\"zone\\\":\\\"UTC\\\",\\\"values\\\":[1,true]}\"},{\"type\":\"function_call_output\",\"call_id\":\"call_a\",\"output\":\"now\"},{\"role\":\"user\",\"content\":\"next\"}],\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 363,
+      "prompt_sha256": "27904a312e05b587b12a61c00ded581fc70245c465724be0a2a01cfc62b89235"
+    },
+    {
+      "name": "v4-parallel-functions",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "time?"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_b",
+            "name": "clock",
+            "arguments": "{\"zone\":\"Asia/Tokyo\"}"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_a",
+            "name": "clock",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_b",
+            "output": "B"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_a",
+            "output": "A"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "high"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"time?\"},{\"type\":\"function_call\",\"call_id\":\"call_b\",\"name\":\"clock\",\"arguments\":\"{\\\"zone\\\":\\\"Asia/Tokyo\\\"}\"},{\"type\":\"function_call\",\"call_id\":\"call_a\",\"name\":\"clock\",\"arguments\":\"{}\"},{\"type\":\"function_call_output\",\"call_id\":\"call_b\",\"output\":\"B\"},{\"type\":\"function_call_output\",\"call_id\":\"call_a\",\"output\":\"A\"}],\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"high\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 445,
+      "prompt_sha256": "ebfdd6d9da78865f1da15c52de3592b2fab02d2c4d7c9d98e35e23c5bd33392d"
+    },
+    {
+      "name": "v4-tool-search",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "search tools"
+          },
+          {
+            "type": "tool_search_call",
+            "execution": "client",
+            "call_id": "search1",
+            "arguments": {
+              "query": "clock"
+            }
+          },
+          {
+            "type": "tool_search_output",
+            "execution": "client",
+            "call_id": "search1",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock",
+                "description": "Current time 雪",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "zone": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "zone"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "type": "tool_search",
+            "execution": "client",
+            "description": "Find tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"search tools\"},{\"type\":\"tool_search_call\",\"execution\":\"client\",\"call_id\":\"search1\",\"arguments\":{\"query\":\"clock\"}},{\"type\":\"tool_search_output\",\"execution\":\"client\",\"call_id\":\"search1\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}]}],\"tools\":[{\"type\":\"tool_search\",\"execution\":\"client\",\"description\":\"Find tools\",\"parameters\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\"}}}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "wrapper_error": "token_count_tool_unsupported",
+      "input_tokens": 6,
+      "prompt_sha256": "e3316de1e99668a90d8f396d2e7fa24ad0e54b36ee15625978dae76162467900"
+    },
+    {
+      "name": "v4-apply-patch",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "edit file"
+          },
+          {
+            "type": "custom_tool_call",
+            "call_id": "patch1",
+            "name": "apply_patch",
+            "input": "*** Begin Patch\n*** End Patch"
+          },
+          {
+            "type": "custom_tool_call_output",
+            "call_id": "patch1",
+            "output": "done"
+          }
+        ],
+        "tools": [
+          {
+            "type": "custom",
+            "name": "apply_patch"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"edit file\"},{\"type\":\"custom_tool_call\",\"call_id\":\"patch1\",\"name\":\"apply_patch\",\"input\":\"*** Begin Patch\\n*** End Patch\"},{\"type\":\"custom_tool_call_output\",\"call_id\":\"patch1\",\"output\":\"done\"}],\"tools\":[{\"type\":\"custom\",\"name\":\"apply_patch\"}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 1157,
+      "prompt_sha256": "176937795069d88629739cd9b813dd8334c661c19ef871028842e113a10b9463"
+    },
+    {
+      "name": "v4-invalid-required-thinking",
+      "body": {
+        "input": "clock",
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "reasoning": {
+          "effort": "high"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"clock\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"tool_choice\":\"required\",\"reasoning\":{\"effort\":\"high\"},\"model\":\"deepseek-v4-pro\"}",
+      "error": "Thinking mode does not support this tool_choice"
+    },
+    {
+      "name": "v4-invalid-missing-call",
+      "body": {
+        "input": [
+          {
+            "role": "user",
+            "content": "time?"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_a",
+            "name": "clock",
+            "arguments": "{}"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "clock",
+            "description": "Current time 雪",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "zone"
+              ]
+            }
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":[{\"role\":\"user\",\"content\":\"time?\"},{\"type\":\"function_call\",\"call_id\":\"call_a\",\"name\":\"clock\",\"arguments\":\"{}\"}],\"tools\":[{\"type\":\"function\",\"name\":\"clock\",\"description\":\"Current time 雪\",\"parameters\":{\"type\":\"object\",\"properties\":{\"zone\":{\"type\":\"string\"},\"limit\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"zone\"]}}],\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "error": "No tool output found for tool call call_a."
+    },
+    {
+      "name": "v4-json-float-integer",
+      "body": {
+        "input": "Reply",
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "test",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.0
+                }
+              }
+            }
+          }
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "model": "deepseek-v4-pro"
+      },
+      "wire": "{\"input\":\"Reply\",\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"test\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.0}}}}},\"reasoning\":{\"effort\":\"none\"},\"model\":\"deepseek-v4-pro\"}",
+      "input_tokens": 48,
+      "prompt_sha256": "82597193f9b2a5e361998c70c51b2dfbb25d39cdde8daf0b225bacb92ef08fa3"
+    },
+    {
+      "name": "v41-number--0",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":-0}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "e45f7295a867fa70b2a096c4ec38998cfe0d1701bb782fb345c670c4b8affb1c"
+    },
+    {
+      "name": "v41-number--0.0",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -0.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":-0.0}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "e45f7295a867fa70b2a096c4ec38998cfe0d1701bb782fb345c670c4b8affb1c"
+    },
+    {
+      "name": "v41-number-0.0",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":0.0}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "c75b5cf25899b4df8ebb764dbaae25c1fa014cb0805f31a250224aa36c49cf40"
+    },
+    {
+      "name": "v41-number-1.0",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.0}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "9e3a65bce7d322fc4778b3fe8bffde2fa8d45d645818b33af42fc6c878aa7ca2"
+    },
+    {
+      "name": "v41-number-1e0",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e0}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "9e3a65bce7d322fc4778b3fe8bffde2fa8d45d645818b33af42fc6c878aa7ca2"
+    },
+    {
+      "name": "v41-number-1e16",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e+16
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e16}}}}}}",
+      "input_tokens": 50,
+      "prompt_sha256": "aa2b96408512c95f14894327f22f7758bc8e14b49d613defde9cc9e9a19a5c73"
+    },
+    {
+      "name": "v41-number-1e15",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1000000000000000.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e15}}}}}}",
+      "input_tokens": 54,
+      "prompt_sha256": "abd0f583dea049f892df1a27bb7021b276839250cfa78ee7918965bcdb9dd677"
+    },
+    {
+      "name": "v41-number-1e-4",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0001
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-4}}}}}}",
+      "input_tokens": 50,
+      "prompt_sha256": "b1d4a04121a67e3ed0939276dca362c5ed0b16937c095453243a52b402f6b7c0"
+    },
+    {
+      "name": "v41-number-1e-5",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e-05
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-5}}}}}}",
+      "input_tokens": 50,
+      "prompt_sha256": "f674c2535eb83bab1484a7dae0cd3881a2982c789f19a297940a5da9dbdba0b9"
+    },
+    {
+      "name": "v41-number-1e-6",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e-06
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-6}}}}}}",
+      "input_tokens": 50,
+      "prompt_sha256": "f3f767108168643e0a6ac84c779e7280b181a732065aaeca564fa0485b6c3d28"
+    },
+    {
+      "name": "v41-number-1e20",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e+20
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e20}}}}}}",
+      "input_tokens": 50,
+      "prompt_sha256": "e92be73babe16697c10ac2e4a058f9401cca0686be8e8cc0e139df3c636340a6"
+    },
+    {
+      "name": "v41-number-9223372036854775807",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 9223372036854775807
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":9223372036854775807}}}}}}",
+      "input_tokens": 53,
+      "prompt_sha256": "f15c7b1c5b848a63ac55b61bc1ccd92efc47b6c893febf027b121f1b316ad1f8"
+    },
+    {
+      "name": "v41-number-18446744073709551615",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 18446744073709551615
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":18446744073709551615}}}}}}",
+      "input_tokens": 53,
+      "prompt_sha256": "9e0e3ceb2f4c93010ae6a4d0ba704f7ca54a7ab9f32747f2cdb21619c63c63e1"
+    },
+    {
+      "name": "v41-number-18446744073709551616",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 18446744073709551616
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":18446744073709551616}}}}}}",
+      "input_tokens": 57,
+      "prompt_sha256": "229b96d5ced627ccc431bd605ce05a061ffb18fcd5228fba08f550cfb5ea67c6"
+    },
+    {
+      "name": "v41-number--9223372036854775809",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -9223372036854775809
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":-9223372036854775809}}}}}}",
+      "input_tokens": 56,
+      "prompt_sha256": "7882de3dc44351962189ebc055126ec161386a5e16a2b4499fe3342767492d31"
+    },
+    {
+      "name": "v41-number-1.2345678901234567",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.2345678901234567
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.2345678901234567}}}}}}",
+      "input_tokens": 54,
+      "prompt_sha256": "6aa454cf5ac5515172187a891d7d5abc0317b5cbd9082ff2fc65159e4328d3b4"
+    },
+    {
+      "name": "v41-number-1.7976931348623157e308",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.7976931348623157e+308
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.7976931348623157e308}}}}}}",
+      "input_tokens": 57,
+      "prompt_sha256": "7999a723efece7a8824da518a99c6c8f7a2b7f7ef4a4ea6f33124e55b7769b9d"
+    },
+    {
+      "name": "v41-number-5e-324",
+      "body": {
+        "model": "deepseek-flash",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 5e-324
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-flash\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":5e-324}}}}}}",
+      "input_tokens": 50,
+      "prompt_sha256": "fb24771d99bd0dc30c0ed5e307bb966448e5c989e0dee5c307f17505bfb3705e"
+    },
+    {
+      "name": "v4-number--0",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":-0}}}}}}",
+      "input_tokens": 48,
+      "prompt_sha256": "dbe06c0f074ad6ee8b2356f570e085f4c7bfb3fcacd746b75cecdcbee17d7a23"
+    },
+    {
+      "name": "v4-number--0.0",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -0.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":-0.0}}}}}}",
+      "input_tokens": 48,
+      "prompt_sha256": "dbe06c0f074ad6ee8b2356f570e085f4c7bfb3fcacd746b75cecdcbee17d7a23"
+    },
+    {
+      "name": "v4-number-0.0",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":0.0}}}}}}",
+      "input_tokens": 48,
+      "prompt_sha256": "89216148a54ea6d4752fd907bc0c552cf48a8c34c907656ef571d86b76bee982"
+    },
+    {
+      "name": "v4-number-1.0",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.0}}}}}}",
+      "input_tokens": 48,
+      "prompt_sha256": "82597193f9b2a5e361998c70c51b2dfbb25d39cdde8daf0b225bacb92ef08fa3"
+    },
+    {
+      "name": "v4-number-1e0",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e0}}}}}}",
+      "input_tokens": 48,
+      "prompt_sha256": "82597193f9b2a5e361998c70c51b2dfbb25d39cdde8daf0b225bacb92ef08fa3"
+    },
+    {
+      "name": "v4-number-1e16",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e+16
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e16}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "6075d9668601b62aa8fa78cb7a1c7e6645de92ede1a4b2efaf95e1a5f7a088cb"
+    },
+    {
+      "name": "v4-number-1e15",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1000000000000000.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e15}}}}}}",
+      "input_tokens": 53,
+      "prompt_sha256": "65e926c4b2e252e0ed239126a15647ea45d41e91a801819fddf1b753bc79f000"
+    },
+    {
+      "name": "v4-number-1e-4",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.0001
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-4}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "7b5edb02f3ce5fe54aa315c435cefe61c9053009ea5fa066f60a8fa7abf9587d"
+    },
+    {
+      "name": "v4-number-1e-5",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e-05
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-5}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "3e2108c4d3bc0ab247f548a7afcf8c0cd20e5d5ef82acf56c2512e1b4d617f52"
+    },
+    {
+      "name": "v4-number-1e-6",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e-06
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e-6}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "43965318c8922d77adac9d6c737dbe8f7f5a14d19ce6d437fbee89efc3b11711"
+    },
+    {
+      "name": "v4-number-1e20",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1e+20
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1e20}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "ad13db4ebf5209d9d510e2cb27d76189a574d01078ce1f549780b8d78f04a965"
+    },
+    {
+      "name": "v4-number-9223372036854775807",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 9223372036854775807
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":9223372036854775807}}}}}}",
+      "input_tokens": 52,
+      "prompt_sha256": "f8060c594dc8c005aed20ecc7b03d73e674f4e64088fdbc4f6f51ecb913a7728"
+    },
+    {
+      "name": "v4-number-18446744073709551615",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 18446744073709551615
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":18446744073709551615}}}}}}",
+      "input_tokens": 52,
+      "prompt_sha256": "4e4b4d29f6a4009c86fe3f7395af5bbf75df7c40274055ddcdf3192fbc172963"
+    },
+    {
+      "name": "v4-number-18446744073709551616",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 18446744073709551616
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":18446744073709551616}}}}}}",
+      "input_tokens": 56,
+      "prompt_sha256": "88a75516a7c144e41925bb9d85739631bb362cdfac1f8ccd4a6899959fc06424"
+    },
+    {
+      "name": "v4-number--9223372036854775809",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -9223372036854775809
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":-9223372036854775809}}}}}}",
+      "input_tokens": 55,
+      "prompt_sha256": "0c3d9378bbc081b28c21c56d75a7ea4515125279def69c0ad0ce6c4c6a47946e"
+    },
+    {
+      "name": "v4-number-1.2345678901234567",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.2345678901234567
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.2345678901234567}}}}}}",
+      "input_tokens": 53,
+      "prompt_sha256": "16c02bf797750709fc1424fccebe504d5dee313128ea312c85cb6dbf46f32293"
+    },
+    {
+      "name": "v4-number-1.7976931348623157e308",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 1.7976931348623157e+308
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":1.7976931348623157e308}}}}}}",
+      "input_tokens": 56,
+      "prompt_sha256": "e2a912391c7c1e653623b68890afdfc52fa3612902484619961ff232fe85c0f5"
+    },
+    {
+      "name": "v4-number-5e-324",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Reply",
+        "reasoning": {
+          "effort": "none"
+        },
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "number",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 5e-324
+                }
+              }
+            }
+          }
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Reply\",\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"number\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\",\"minimum\":5e-324}}}}}}",
+      "input_tokens": 49,
+      "prompt_sha256": "cdccbe28eb9877a1febd414db38ac0d1de170672ea0fce86501f8cd7f957a8d5"
+    },
+    {
+      "name": "v4-reserved-namespace-first",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "namespace",
+            "name": "ns",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock"
+              }
+            ]
+          },
+          {
+            "type": "function",
+            "name": "ns__clock"
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Clock?\",\"tools\":[{\"type\":\"namespace\",\"name\":\"ns\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\"}]},{\"type\":\"function\",\"name\":\"ns__clock\"}],\"reasoning\":{\"effort\":\"none\"}}",
+      "input_tokens": 264,
+      "prompt_sha256": "fc12c60d0aff7b4fdcd1a010a49c63479425f311515fc1d15d49e473fce4d3f9"
+    },
+    {
+      "name": "v4-reserved-namespace-last",
+      "body": {
+        "model": "deepseek-v4-pro",
+        "input": "Clock?",
+        "tools": [
+          {
+            "type": "function",
+            "name": "ns__clock"
+          },
+          {
+            "type": "namespace",
+            "name": "ns",
+            "tools": [
+              {
+                "type": "function",
+                "name": "clock"
+              }
+            ]
+          }
+        ],
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "wire": "{\"model\":\"deepseek-v4-pro\",\"input\":\"Clock?\",\"tools\":[{\"type\":\"function\",\"name\":\"ns__clock\"},{\"type\":\"namespace\",\"name\":\"ns\",\"tools\":[{\"type\":\"function\",\"name\":\"clock\"}]}],\"reasoning\":{\"effort\":\"none\"}}",
+      "input_tokens": 264,
+      "prompt_sha256": "609d8f92ffbd602b79d7d5d1ea9e0ff0334638935671843235f5fb8f82c06edd"
+    }
+  ]
+}

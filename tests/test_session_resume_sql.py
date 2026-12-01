@@ -6,7 +6,7 @@ import sqlite3
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
+SOURCE = (ROOT / "legacy/crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
 RESUME = re.search(r'self.changed\("(UPDATE sessions SET status=\'active\'.*?)"', SOURCE).group(1)
 
 

@@ -9,9 +9,11 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { createIdentityFixture } from './auth-journey.mjs';
 import { createNativeSemanticsProvider, runNativeKnownFailure, runNativeRichStreaming,
   runNativeTypedToolFork } from './native-semantics-journey.mjs';
+import { nativeWorkerModules } from '../worker-typescript/bundle.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const nativeBundle = process.env.TYPESCRIPT_WORKER_BUNDLE && path.resolve(root, process.env.TYPESCRIPT_WORKER_BUNDLE);
+const build = nativeBundle ? path.dirname(nativeBundle) : path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 
 async function migrate(db) {
   for (const name of (await readdir(path.join(root, 'migrations'))).filter(name => name.endsWith('.sql')).sort()) {
@@ -24,16 +26,23 @@ async function migrate(db) {
   }
 }
 
-test('compiled Rust Worker: native semantic streaming and typed historical tool forks', { timeout: 75000 }, async t => {
+test(`${nativeBundle ? 'native TypeScript' : 'compiled Rust'} Worker: native semantic streaming and typed historical tool forks`, { timeout: 75000 }, async t => {
   const encryptionKey = randomBytes(32);
   const identity = createIdentityFixture();
   const providers = createNativeSemanticsProvider();
+  const providerStates = [];
+  const register = providers.register.bind(providers);
+  providers.register = (...args) => {
+    const state = register(...args);
+    providerStates.push({ name: args[0], state });
+    return state;
+  };
   const deployment = JSON.parse(await readFile(path.join(root, 'wrangler.jsonc'), 'utf8'));
   await mkdir(path.join(root, '.temp'), { recursive: true });
   const directory = await mkdtemp(path.join(root, '.temp/native-semantics-'));
   const mf = new Miniflare(convertV4MiniflareOptions({
     modulesRoot: build,
-    modules: [
+    modules: nativeBundle ? await nativeWorkerModules(nativeBundle) : [
       { type: 'ESModule', path: path.join(build, 'worker/shim.mjs') },
       { type: 'ESModule', path: path.join(build, 'index.js') },
       { type: 'CompiledWasm', path: path.join(build, 'index_bg.wasm') },
@@ -82,22 +91,37 @@ test('compiled Rust Worker: native semantic streaming and typed historical tool 
   }
   const context = { mf, db, encryptionKey, request, providers };
   const receipts = {};
-  await t.test('rich Unicode deltas precede a latched terminal and private reasoning stays private', async () => {
-    receipts.rich_stream = await runNativeRichStreaming(context);
+  const evidenceDirectory = nativeBundle ? '.temp/worker-typescript' : '.cache/v0.3-ci';
+  await mkdir(path.join(root, evidenceDirectory), { recursive: true });
+  const artifact = nativeBundle ? { fixture: 'actual-native-typescript-worker', bundle_sha256: createHash('sha256').update(await readFile(nativeBundle)).digest('hex') }
+    : { fixture: 'actual-compiled-rust-worker', wasm_sha256: createHash('sha256').update(await readFile(path.join(build, 'index_bg.wasm'))).digest('hex') };
+  const cases = [
+    ['rich_stream', 'rich Unicode deltas precede a latched terminal and private reasoning stays private', runNativeRichStreaming],
+    ['typed_fork', 'custom and namespace client results fork with exact return types and no replay', runNativeTypedToolFork],
+    ['known_failure', 'a known failed native turn preserves usage and never becomes completed', runNativeKnownFailure],
+  ];
+  const filter = process.env.MAGENTS_NATIVE_SEMANTICS_CASE;
+  const selected = cases.filter(([name]) => !filter || name === filter);
+  assert.ok(selected.length, 'Unknown native semantic case selector');
+  for (const spec of cases) await t.test(spec[1], { skip: !selected.includes(spec) }, async () => {
+    try {
+      receipts[spec[0]] = await spec[2](context);
+      await writeFile(path.join(root, evidenceDirectory, `native-semantics-${spec[0]}.json`), JSON.stringify({
+        ...artifact, status: 'passed', result: receipts[spec[0]], external_network_calls: 0,
+      }, null, 2));
+    } catch (error) {
+      await writeFile(path.join(root, evidenceDirectory, `native-semantics-${spec[0]}-failure.json`), JSON.stringify({
+        ...artifact, status: 'failed', error: String(error),
+        providers: providerStates.map(({ name, state }) => ({ name, calls: state.calls, requests: state.requests })),
+      }, null, 2));
+      throw error;
+    }
   });
-  await t.test('custom and namespace client results fork with exact return types and no replay', async () => {
-    receipts.typed_fork = await runNativeTypedToolFork(context);
-  });
-  await t.test('a known failed native turn preserves usage and never becomes completed', async () => {
-    receipts.known_failure = await runNativeKnownFailure(context);
-  });
-  assert.deepEqual(Object.keys(receipts).sort(), ['known_failure', 'rich_stream', 'typed_fork'],
+  assert.deepEqual(Object.keys(receipts).sort(), selected.map(([name]) => name).sort(),
     'Do not publish a successful receipt after a failed subtest');
-  await mkdir(path.join(root, '.cache/v0.3-ci'), { recursive: true });
-  await writeFile(path.join(root, '.cache/v0.3-ci/native-semantics.json'), JSON.stringify({
-    fixture: 'actual-compiled-rust-worker',
+  await writeFile(path.join(root, evidenceDirectory, `native-semantics${filter ? `-${filter}` : ''}.json`), JSON.stringify({
+    ...artifact,
     source: process.env.MAGENTS_TEST_EXPECTED_BUILD ?? process.env.GITHUB_SHA ?? null,
-    wasm_sha256: createHash('sha256').update(await readFile(path.join(build, 'index_bg.wasm'))).digest('hex'),
     external_network_calls: 0, ...receipts,
   }, null, 2));
 });

@@ -33,7 +33,7 @@ class RuntimeProfileTests(unittest.TestCase):
             self.db.execute("UPDATE sessions SET runtime_profile='standard4g' WHERE id='old'")
 
     def test_production_admission_pins_metadata_and_payload_together(self) -> None:
-        source: str = (ROOT / "crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
+        source: str = (ROOT / "legacy/crates/agents-worker/src/store.rs").read_text(encoding="utf-8")
         statements: list[str] = re.findall(r'"(INSERT INTO sessions[^"\n]+)"', source)
         self.assertEqual(len(statements), 1)
         payload: str = json.dumps({"runtime_profile": "standard4g"})

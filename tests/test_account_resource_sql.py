@@ -9,8 +9,8 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MIGRATION = ROOT / "migrations/0011_account_resources.sql"
-RESOURCE_SOURCE = (ROOT / "crates/agents-worker/src/resources.rs").read_text(encoding="utf-8")
-RECONCILE_SOURCE = (ROOT / "crates/agents-worker/src/reconcile.rs").read_text(encoding="utf-8")
+RESOURCE_SOURCE = (ROOT / "legacy/crates/agents-worker/src/resources.rs").read_text(encoding="utf-8")
+RECONCILE_SOURCE = (ROOT / "legacy/crates/agents-worker/src/reconcile.rs").read_text(encoding="utf-8")
 
 
 def query(source: str, prefix: str) -> str:

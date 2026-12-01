@@ -9,9 +9,12 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { createIdentityFixture } from './auth-journey.mjs';
 import { createNativeSemanticsProvider } from './native-semantics-journey.mjs';
 import { runInvalidNativeCountJourney, runSealedNativeContextJourney } from './native-item-handles-journey.mjs';
+import { runConversationNativeItemJourney } from '../worker-typescript/native-item-conversation-journey.mjs';
+import { nativeWorkerModules } from '../worker-typescript/bundle.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const nativeBundle = process.env.TYPESCRIPT_WORKER_BUNDLE && path.resolve(root, process.env.TYPESCRIPT_WORKER_BUNDLE);
+const build = nativeBundle ? path.dirname(nativeBundle) : path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 
 async function migrate(db) {
   for (const name of (await readdir(path.join(root, 'migrations'))).filter(name => name.endsWith('.sql')).sort()) {
@@ -24,7 +27,7 @@ async function migrate(db) {
   }
 }
 
-test('compiled Rust Worker: owner-bound native item handles count and continue', { timeout: 75000 }, async t => {
+test(`${nativeBundle ? 'native TypeScript' : 'compiled Rust'} Worker: owner-bound native item handles count and continue`, { timeout: 75000 }, async t => {
   const encryptionKey = randomBytes(32);
   const identity = createIdentityFixture();
   const providers = createNativeSemanticsProvider();
@@ -33,7 +36,7 @@ test('compiled Rust Worker: owner-bound native item handles count and continue',
   const directory = await mkdtemp(path.join(root, '.temp/native-semantics-'));
   const mf = new Miniflare(convertV4MiniflareOptions({
     modulesRoot: build,
-    modules: [
+    modules: nativeBundle ? await nativeWorkerModules(nativeBundle) : [
       { type: 'ESModule', path: path.join(build, 'worker/shim.mjs') },
       { type: 'ESModule', path: path.join(build, 'index.js') },
       { type: 'CompiledWasm', path: path.join(build, 'index_bg.wasm') },
@@ -81,13 +84,16 @@ test('compiled Rust Worker: owner-bound native item handles count and continue',
     return JSON.parse(text);
   }
   const context = { mf, db, encryptionKey, request, providers };
-  const receipts = process.env.MAGENTS_NATIVE_HANDLE_CASE === 'negative_count'
-    ? await runInvalidNativeCountJourney(context) : await runSealedNativeContextJourney(context);
-  await mkdir(path.join(root, '.cache/v0.3-ci'), { recursive: true });
-  await writeFile(path.join(root, '.cache/v0.3-ci/native-item-handles.json'), JSON.stringify({
-    fixture: 'actual-compiled-rust-worker',
+  const receipts = process.env.MAGENTS_NATIVE_HANDLE_CASE === 'conversation' ? { conversation: await runConversationNativeItemJourney(context) } : process.env.MAGENTS_NATIVE_HANDLE_CASE === 'negative_count'
+    ? await runInvalidNativeCountJourney(context) : { ...await runSealedNativeContextJourney(context), conversation: await runConversationNativeItemJourney(context) };
+  const evidenceDirectory = nativeBundle ? '.temp/worker-typescript/acceptance' : '.cache/v0.3-ci';
+  const artifact = nativeBundle ? { fixture: 'actual-native-typescript-worker', bundle_sha256: createHash('sha256').update(await readFile(nativeBundle)).digest('hex') }
+    : { fixture: 'actual-compiled-rust-worker', wasm_sha256: createHash('sha256').update(await readFile(path.join(build, 'index_bg.wasm'))).digest('hex') };
+  await mkdir(path.join(root, evidenceDirectory), { recursive: true });
+  const receiptName = nativeBundle && process.env.MAGENTS_NATIVE_HANDLE_CASE ? `native-item-handles-${process.env.MAGENTS_NATIVE_HANDLE_CASE}.json` : 'native-item-handles.json';
+  await writeFile(path.join(root, evidenceDirectory, receiptName), JSON.stringify({
+    ...artifact,
     source: process.env.MAGENTS_TEST_EXPECTED_BUILD ?? process.env.GITHUB_SHA ?? null,
-    wasm_sha256: createHash('sha256').update(await readFile(path.join(build, 'index_bg.wasm'))).digest('hex'),
     external_network_calls: 0, ...receipts,
   }, null, 2));
 });

@@ -1,0 +1,170 @@
+name: Native rewrite checks
+
+on:
+  pull_request:
+    paths:
+      - 'apps/magents/**'
+      - 'apps/worker/**'
+      - 'apps/dashboard/**'
+      - 'migrations/**'
+      - 'tests/cli/**'
+      - 'tests/worker/**'
+      - 'tests/worker-typescript/**'
+      - 'tests/fixtures/**'
+      - 'tests/e2e/requirements-current.lock'
+      - 'scripts/package-magents-native.py'
+      - 'scripts/worker-typescript.py'
+      - 'scripts/deploy-config.mjs'
+      - 'package*.json'
+      - 'global.json'
+      - 'wrangler.jsonc'
+      - '.github/workflows/rewrite.yml'
+  workflow_dispatch:
+    inputs:
+      deploy_staging:
+        description: Deploy the tested TypeScript Worker to staging
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rewrite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      entry_sha: ${{ steps.entry.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/dashboard/package-lock.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Install native PDF fixture parser
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --prefix apps/dashboard
+      - run: python -m pip install -r tests/e2e/requirements-current.lock
+      - run: npm run build:dashboard
+      - run: npm run typecheck:worker:typescript
+      - run: npm run build:worker:typescript
+      - name: Verify the same TypeScript entry assembles with production bindings without uploading
+        run: |
+          npm run build:worker:production-preview
+          cmp .temp/worker-typescript/bundle/index.js .temp/worker-typescript/production-preview/index.js
+      - run: npm run test:worker:typescript
+        env:
+          MAGENTS_CURRENT_SCHEMA_PYTHON: python
+      - id: entry
+        run: |
+          digest=$(sha256sum .temp/worker-typescript/bundle/index.js | cut -d ' ' -f 1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+
+  staging:
+    name: Deploy tested TypeScript Worker to staging
+    needs: worker
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      EXPECTED_ENTRY_SHA: ${{ needs.worker.outputs.entry_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/dashboard/package-lock.json
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --prefix apps/dashboard
+      - run: npm run build:dashboard
+      - name: Deploy the byte-verified Worker and check its live identity
+        run: |
+          set -o pipefail
+          mkdir -p .temp/worker-typescript
+          npm run deploy:staging -- --expected-entry-sha "$EXPECTED_ENTRY_SHA" | tee .temp/worker-typescript/staging-deploy.log
+          build=$(sed -n 's/^Staging Build ID: //p' .temp/worker-typescript/staging-deploy.log)
+          [[ $build =~ ^[a-f0-9]{40}$ ]]
+          for host in agents-staging adash-staging; do
+            for attempt in {1..8}; do
+              if curl -fsS --max-time 12 "https://${host}.moesegfault.dev/healthz" |
+                jq -e --arg build "$build" '.status == "ok" and .build_id == $build'; then
+                break
+              fi
+              [[ $attempt != 8 ]] || exit 1
+              sleep 2
+            done
+          done
+
+  cli:
+    name: Native CLI (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            rid: linux-x64
+            target: x86_64-unknown-linux-gnu
+          - runner: windows-2022
+            rid: win-x64
+            target: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.404'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Install Native AOT prerequisites
+        if: runner.os == 'Linux'
+        run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          clang zlib1g-dev dbus-daemon gnome-keyring libsecret-1-0 python3-cryptography
+      - name: Publish Native AOT
+        run: |
+          dotnet restore apps/magents/magents.csproj --locked-mode
+          dotnet publish apps/magents/magents.csproj --no-restore -c Release -r ${{ matrix.rid }} -p:PublishAot=true -o .temp/magents-publish
+      - name: Verify login, refresh, and logout against a real Linux Secret Service
+        if: runner.os == 'Linux'
+        run: /usr/bin/python3 apps/magents/tests/oauth_journey.py --binary .temp/magents-publish/magents
+      - name: Verify Windows Credential Manager login, refresh, and logout
+        if: runner.os == 'Windows'
+        env:
+          MAGENTS_OAUTH_FIXTURE_MACHINE_ROOT: '1'
+        run: |
+          python -m pip install cryptography==43.0.0
+          python apps/magents/tests/oauth_journey.py --binary .temp/magents-publish/magents.exe
+      - name: Exercise the published binary and package its exact bytes
+        run: python scripts/package-magents-native.py --publish .temp/magents-publish --runtime ${{ matrix.rid }} --output dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-magents-${{ matrix.target }}
+          path: dist/magents-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

@@ -10,7 +10,7 @@ import { createIdentityFixture } from './auth-journey.mjs';
 import { createResponseJourneyFixture, createResponsesProviderFixture } from './responses-journey.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'crates/agents-worker/build');
+const build = path.resolve(root, process.env.WORKER_BUILD_DIR ?? 'legacy/crates/agents-worker/build');
 const fixed = 'Fixed agent prefix must remain in every model context.';
 const localTool = {
   type: 'function', name: 'branch_local_echo', strict: true,

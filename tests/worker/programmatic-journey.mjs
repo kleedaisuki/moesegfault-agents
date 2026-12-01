@@ -132,14 +132,16 @@ export async function runProgrammaticMcp(context) {
 export async function runProgrammaticAdmissionFailures(context) {
   const scenario = await createNativeSemanticsScenario(context, 'programmatic-unavailable', []);
   const failures = [];
-  for (const missing of ['loader', 'price']) {
-    await context.configureProgramCapability(missing);
-    await assert.rejects(scenario.client.responses.create({ model: scenario.agent.id, input: 'Do not spend inference on unavailable execution.',
-      tools: [{ type: 'programmatic_tool_calling' }] }).asResponse(), error => error.status === 422 && error.code === 'programmatic_unavailable');
-    assert.equal(scenario.state.calls, 0, 'Missing execution authority or price is rejected before any inference');
-    await context.request('GET', '/v1/agents', undefined, 200, scenario.principal.apiKey);
-    failures.push(missing);
-  }
+  try {
+    for (const missing of ['loader', 'price']) {
+      await context.configureProgramCapability(missing);
+      await assert.rejects(scenario.client.responses.create({ model: scenario.agent.id, input: 'Do not spend inference on unavailable execution.',
+        tools: [{ type: 'programmatic_tool_calling' }] }).asResponse(), error => error.status === 422 && error.code === 'programmatic_unavailable');
+      assert.equal(scenario.state.calls, 0, 'Missing execution authority or price is rejected before any inference');
+      await context.request('GET', '/v1/agents', undefined, 200, scenario.principal.apiKey);
+      failures.push(missing);
+    }
+  } finally { await context.configureProgramCapability(); }
   assert.deepEqual(await charges(context.db, scenario.principal.owner), []);
   return { disabled_only_programmatic: failures, ordinary_api_available: true, model_calls: 0, dynamic_charges: 0 };
 }

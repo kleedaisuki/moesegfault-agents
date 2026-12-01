@@ -7,7 +7,7 @@ import sqlite3
 import unittest
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/file_document.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/file_document.rs").read_text(encoding="utf-8")
 DIGEST: str = "a" * 64
 
 

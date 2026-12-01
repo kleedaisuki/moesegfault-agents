@@ -9,7 +9,7 @@ journey was performed by this reviewer. Production source was not modified.
 
 ### P1: Final answer persistence lacks a terminal run recovery marker
 
-Location: `crates/agents-worker/src/session.rs:621-630,746-779` at re-review.
+Location: `legacy/crates/agents-worker/src/session.rs:621-630,746-779` at re-review.
 
 The pending-completion branch appends the final assistant message, clears
 `pending_completion`, increments the round, and persists the session. It then

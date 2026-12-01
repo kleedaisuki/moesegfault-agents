@@ -19,7 +19,7 @@ test('fingerprints bind modes, paths and exact dependency blobs', () => {
   const digest = fingerprint(source, 'worker', (...args) => { calls.push(args); return '100644 blob abc\tCargo.lock'; });
   assert.match(digest, /^[a-f0-9]{64}$/);
   assert.ok(calls[0].includes('Cargo.lock'));
-  assert.ok(calls[0].includes('third_party'));
+  assert.ok(calls[0].includes('legacy/third_party'));
   assert.notEqual(digest, fingerprint(source, 'worker', () => '100755 blob abc\tCargo.lock'));
   assert.throws(() => fingerprint('HEAD; echo bad', 'worker'), /Invalid/);
 });
@@ -57,8 +57,8 @@ test('composed selection never changes the actual artifact identity or revives o
   writeFileSync(path.join(repository, 'Cargo.toml'), '[workspace]\nmembers=[]\n');
   git('add', 'Cargo.toml'); git('commit', '--quiet', '-m', 'artifact');
   const artifact = git('rev-parse', 'HEAD');
-  mkdirSync(path.join(repository, 'crates/agents-worker/src'), { recursive: true });
-  writeFileSync(path.join(repository, 'crates/agents-worker/src/lib.rs'), 'pub fn composed() {}\n');
+  mkdirSync(path.join(repository, 'legacy/crates/agents-worker/src'), { recursive: true });
+  writeFileSync(path.join(repository, 'legacy/crates/agents-worker/src/lib.rs'), 'pub fn composed() {}\n');
   git('add', '.'); git('commit', '--quiet', '-m', 'composed selection');
   const revision = git('rev-parse', 'HEAD');
   const base = { source_sha: artifact, run_id: '40309533230',
@@ -173,17 +173,17 @@ test('per-check reuse binds the exact recipe and explicit shared implementation 
   let paths=[];
   const hash=checkFingerprint(source,check,(...args)=>{paths=args;return '100644 blob abc\towned';});
   assert.ok(paths.includes('tests/e2e/paid-route-policy.mjs'));
-  assert.ok(paths.includes('crates/agents-worker/src/provider_config.rs'));
+  assert.ok(paths.includes('legacy/crates/agents-worker/src/provider_config.rs'));
   assert.ok(paths.includes('package-lock.json'));
   assert.ok(!paths.includes('scripts/incremental-checks.mjs'));
   assert.notEqual(hash,checkFingerprint(source,{...check,env:{NEW_BEHAVIOR:'1'}},()=> '100644 blob abc\towned'));
   assert.notEqual(hash,checkFingerprint(source,check,()=> '100644 blob changed\towned'));
 });
 test('pure provider checks include wire dependencies but not an unrelated Session implementation', () => {
-  const check={id:'rust:agents-worker:provider_roundtrip',source_file:'crates/agents-worker/src/provider_responses.rs',argv:['cargo','test','-p','agents-worker','provider_roundtrip'],env:{}};
-  const paths=checkInputPaths(source,check,()=>['crates/agents-worker/src/provider_responses.rs','crates/agents-worker/src/responses_wire.rs','crates/agents-worker/src/session.rs'].join('\n'));
-  assert.ok(paths.includes('crates/agents-worker/src/responses_wire.rs'));
-  assert.ok(!paths.includes('crates/agents-worker/src/session.rs'));
+  const check={id:'rust:agents-worker:provider_roundtrip',source_file:'legacy/crates/agents-worker/src/provider_responses.rs',argv:['cargo','test','-p','agents-worker','provider_roundtrip'],env:{}};
+  const paths=checkInputPaths(source,check,()=>['legacy/crates/agents-worker/src/provider_responses.rs','legacy/crates/agents-worker/src/responses_wire.rs','legacy/crates/agents-worker/src/session.rs'].join('\n'));
+  assert.ok(paths.includes('legacy/crates/agents-worker/src/responses_wire.rs'));
+  assert.ok(!paths.includes('legacy/crates/agents-worker/src/session.rs'));
   assert.ok(paths.includes('Cargo.lock'));
 });
 test('a verified unchanged check becomes reused_verified rather than passed_current', () => {
@@ -200,14 +200,14 @@ test('a verified unchanged check becomes reused_verified rather than passed_curr
 
 test('exact vision receipt fingerprints include image sizing headers and reference corpus', () => {
   const check = { id: 'rust:agents-worker:official_prepared_vision_reference_corpus_counts_each_image_once',
-    argv: ['cargo', 'test', '-p', 'agents-worker'], source_file: 'crates/agents-worker/src/deepseek_tokenizer.rs' };
+    argv: ['cargo', 'test', '-p', 'agents-worker'], source_file: 'legacy/crates/agents-worker/src/deepseek_tokenizer.rs' };
   const files = ['deepseek_tokenizer', 'deepseek_image_tokens', 'input_image_metadata', 'provider_responses', 'session']
-    .map(name => `crates/agents-worker/src/${name}.rs`);
+    .map(name => `legacy/crates/agents-worker/src/${name}.rs`);
   const paths = checkInputPaths('c'.repeat(40), check, () => files.join('\n'));
   for (const file of files.slice(0, -1)) assert.ok(paths.includes(file), file);
   assert.ok(paths.includes('tests/fixtures/deepseek-image-count.json'));
   assert.ok(paths.includes('tests/fixtures/deepseek-token-count.json'));
-  assert.ok(!paths.includes('crates/agents-worker/src/session.rs'));
+  assert.ok(!paths.includes('legacy/crates/agents-worker/src/session.rs'));
 });
 test('failed and zero-test historical receipts never authorize check reuse', () => {
   const check={id:'node:new',argv:['node','--test','new.test.mjs'],env:{}};
@@ -246,10 +246,10 @@ test('existing Agents edits select only the three changed assertions and the new
 });
 
 test('Rust unit selection compiles only its declared target, not unrelated old integration benchmarks', () => {
-  const lib=rustTestArguments('agents-worker','namespace_identity','crates/agents-worker/src/auxiliary_context.rs');
+  const lib=rustTestArguments('agents-worker','namespace_identity','legacy/crates/agents-worker/src/auxiliary_context.rs');
   assert.ok(lib.includes('--lib'));
   assert.ok(!lib.includes('--test'));
-  assert.deepEqual(rustTestArguments('magents','session_header','crates/magents/tests/space_responses.rs').slice(5,7),['--test','space_responses']);
+  assert.deepEqual(rustTestArguments('magents','session_header','legacy/crates/magents/tests/space_responses.rs').slice(5,7),['--test','space_responses']);
   assert.deepEqual(rustTestArguments('workspace-daemon','memory','crates/workspace-daemon/src/interpreter.rs').slice(5,7),['--bin','workspace-daemon']);
 });
 
@@ -322,7 +322,7 @@ test('unittest reporting recognizes test script basenames outside the tests dire
 
 test('native history target compilation is selected only for its changed fixture', async () => {
   const { historyCompileRequired } = await import('./incremental-checks.mjs');
-  assert.equal(historyCompileRequired({ changed_files: ['crates/agents-worker/tests/history_perf.rs'] }), true);
+  assert.equal(historyCompileRequired({ changed_files: ['legacy/crates/agents-worker/tests/history_perf.rs'] }), true);
   assert.equal(historyCompileRequired({ changed_files: ['docs/session-history.md'] }), false);
   assert.equal(historyCompileRequired({ changed_files: [] }), false);
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');

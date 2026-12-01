@@ -6,8 +6,8 @@ import sqlite3
 import unittest
 
 ROOT: Path = Path(__file__).resolve().parents[1]
-SOURCE: str = (ROOT / "crates/agents-worker/src/provider_response_capacity.rs").read_text(encoding="utf-8")
-GC: str = (ROOT / "crates/agents-worker/src/provider_response_gc.rs").read_text(encoding="utf-8")
+SOURCE: str = (ROOT / "legacy/crates/agents-worker/src/provider_response_capacity.rs").read_text(encoding="utf-8")
+GC: str = (ROOT / "legacy/crates/agents-worker/src/provider_response_gc.rs").read_text(encoding="utf-8")
 
 
 def sql(prefix: str, source: str = SOURCE) -> str:

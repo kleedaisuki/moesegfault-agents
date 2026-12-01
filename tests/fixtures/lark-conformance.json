@@ -1,0 +1,1889 @@
+{
+  "reference": "vendored llguidance 1.9.1, custom_tool_formats.rs byte parser limits; stable Rust reference driver",
+  "cases": [
+    {
+      "name": "sql_complete",
+      "grammar": "start: \"SELECT \" /[0-9]+/ \";\"",
+      "inputs": [
+        "SELECT 0;",
+        "SELECT 123;",
+        "",
+        "SELECT ",
+        "SELECT 1",
+        "SELECT 1;DROP",
+        "SELECT x;"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "unicode_ignore",
+      "grammar": "start: \"雪🙂\" \";\"\n%ignore /[ \\t]+/",
+      "inputs": [
+        "雪🙂;",
+        "雪🙂  ;",
+        "雪🙂\t;",
+        "雪😉;",
+        " 雪🙂;",
+        "雪🙂; "
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "recursive_balance",
+      "grammar": "start: \"(\" start \")\" | \"\"",
+      "inputs": [
+        "",
+        "()",
+        "(())",
+        "(()())",
+        "(",
+        ")",
+        "(()",
+        "()()"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "recursive_list",
+      "grammar": "start: item (\",\" item)*\nitem: \"x\" | \"[\" start \"]\"",
+      "inputs": [
+        "x",
+        "x,x",
+        "[x,x],x",
+        "[[x]]",
+        "",
+        ",x",
+        "[x"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "left_recursion",
+      "grammar": "start: expr\nexpr: expr \"+\" atom | atom\natom: /[0-9]+/ | \"(\" expr \")\"",
+      "inputs": [
+        "1",
+        "1+2",
+        "(1+2)+3",
+        "1+",
+        "+1",
+        "((2))"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "terminal_concat",
+      "grammar": "start: LABEL \"!\"\nLABEL: \"x\" /[0-9]+/",
+      "inputs": [
+        "x1!",
+        "x123!",
+        "x!",
+        "x1 !"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "ranges",
+      "grammar": "start: (\"a\"..\"z\")~2..4",
+      "inputs": [
+        "ab",
+        "abc",
+        "abcd",
+        "a",
+        "abcde",
+        "aZ"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "optional",
+      "grammar": "start: [\"a\"] \"b\"? \"c\"",
+      "inputs": [
+        "c",
+        "ac",
+        "bc",
+        "abc",
+        "",
+        "abbc"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "repeat_bound",
+      "grammar": "start: \"x\"~0..3",
+      "inputs": [
+        "",
+        "x",
+        "xx",
+        "xxx",
+        "xxxx"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "repeat_min",
+      "grammar": "start: \"a\"+ \"b\"*",
+      "inputs": [
+        "a",
+        "aaaa",
+        "abbb",
+        "b",
+        ""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "common_import",
+      "grammar": "start: \"SELECT\" WS INT\n%import common.WS\n%import common.INT",
+      "inputs": [
+        "SELECT 1",
+        "SELECT\t123",
+        "SELECT1",
+        "SELECT x"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "multi_import_alias",
+      "grammar": "start: NAME \":\" SIGNED_INT\n%import common.CNAME -> NAME\n%import common (SIGNED_INT, WS_INLINE)\n%ignore WS_INLINE",
+      "inputs": [
+        "hello:42",
+        "_x : -19",
+        "3x:1",
+        "x:"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "regex_flags",
+      "grammar": "start: \"hello\"i /.+/s",
+      "inputs": [
+        "HELLOx",
+        "HellO\nx",
+        "hellox",
+        "bye"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "token_boundary_maximal",
+      "grammar": "start: \"a\" \"b\" | \"ab\" \"c\"",
+      "inputs": [
+        "ab",
+        "abc",
+        "a",
+        "abcc"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "regex_maximal",
+      "grammar": "start: /a+/ \"a\"",
+      "inputs": [
+        "a",
+        "aa",
+        "aaa"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "ignore_competes",
+      "grammar": "start: \"a\" \" b\"\n%ignore /[ ]+/",
+      "inputs": [
+        "a b",
+        "a  b"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "ignore_once_normal",
+      "grammar": "start: \"a\" \"b\"\n%ignore \" \"\n%ignore \"\\t\"",
+      "inputs": [
+        "ab",
+        "a b",
+        "a\tb",
+        "a \tb",
+        " a b",
+        "a b "
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "initial_skip_option",
+      "grammar": "start: \"a\"\n%ignore /[ ]+/\n%llguidance {\"allow_initial_skip\":true}",
+      "inputs": [
+        "a",
+        " a",
+        "  a",
+        "a ",
+        " a "
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "aliases_inline",
+      "grammar": "?start: item -> okay\nitem: \"x\"\n | \"y\"",
+      "inputs": [
+        "x",
+        "y",
+        "z"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "empty_regex",
+      "grammar": "start: /a*/",
+      "inputs": [
+        "",
+        "a",
+        "aa",
+        "b"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "terminal_intersection",
+      "grammar": "start: A\nA: /[a-z]+/ & /a.*/",
+      "inputs": [
+        "abc",
+        "bac",
+        "a",
+        ""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "terminal_complement",
+      "grammar": "start: A\nA: ~\"a\"",
+      "inputs": [
+        "",
+        "a",
+        "b",
+        "bb",
+        "雪"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_boolean_token",
+      "grammar": "start: A\nA: \"x\" (~\"stop\") \"!\"",
+      "inputs": [
+        "xabc!",
+        "xstop!",
+        "x!",
+        "xst!foo"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "capture_attribute",
+      "grammar": "start[capture]: \"x\"",
+      "inputs": [
+        "x",
+        ""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "comments",
+      "grammar": "// top\nstart: \"a\" // inline\n | \"b\" # another\n",
+      "inputs": [
+        "a",
+        "b",
+        ""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "unused_invalid_rule",
+      "grammar": "start: \"x\"\nunused: absent",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "accepted": [
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "bad_regex",
+      "grammar": "start: /[/",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "missing_rule",
+      "grammar": "start: missing",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "recursive_terminal_invalid",
+      "grammar": "start: A\nA: A \"x\"",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "priority_original_unsupported",
+      "grammar": "start: A\nA.2: \"x\"",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "template_original_unsupported",
+      "grammar": "start: many{\"x\"}\nmany{x}: x+",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "special_token_rejected",
+      "grammar": "start: <[123]>",
+      "inputs": [
+        "{",
+        "123"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "max_tokens_rejected",
+      "grammar": "start[max_tokens=2]: \"x\"",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "rule_intersection_rejected",
+      "grammar": "start: /a+/ & /a.*/",
+      "inputs": [
+        "a"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "gbnf_bounds",
+      "grammar": "start: \"a\"{2,4}",
+      "inputs": [
+        "a",
+        "aa",
+        "aaa",
+        "aaaa",
+        "aaaaa"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "gbnf_open_bound",
+      "grammar": "start: \"a\"{,3}",
+      "inputs": [
+        "",
+        "a",
+        "aa",
+        "aaa",
+        "aaaa"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "ignore_once",
+      "grammar": "start: \"a\" \"b\"\n%ignore \" \"\n%llguidance {\"ignore_once\":true}",
+      "inputs": [
+        "ab",
+        "a b",
+        "a  b"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "ignore_repeat_competition",
+      "grammar": "start: \"a\" \" b\"\n%ignore \" \"",
+      "inputs": [
+        "a b",
+        "a  b",
+        "a   b"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "substring_chars",
+      "grammar": "start: %regex {\"substring_chars\":\"abc雪🙂\"}",
+      "inputs": [
+        "",
+        "a",
+        "ab",
+        "bc",
+        "abc",
+        "ac",
+        "雪",
+        "🙂",
+        "雪🙂",
+        "🙂a"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "substring_chunks",
+      "grammar": "start: %regex {\"substring_chunks\":[\"ab\",\"cd\",\"ef\"]}",
+      "inputs": [
+        "",
+        "ab",
+        "abcd",
+        "cdef",
+        "abcdef",
+        "bc",
+        "abef"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "substring_words",
+      "grammar": "start: %regex {\"substring_words\":\"Hello, world! 雪🙂\"}",
+      "inputs": [
+        "",
+        "Hello",
+        "Hell",
+        "Hello,",
+        "world",
+        "orld",
+        "world!",
+        "Hello, world!",
+        "雪",
+        "🙂",
+        "雪🙂"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "substring_token",
+      "grammar": "start: A \"!\"\nA: %regex {\"substring_chunks\":[\"hello\",\" \",\"world\"]}",
+      "inputs": [
+        "!",
+        "hello!",
+        "hello world!",
+        "world!",
+        "ello!"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_recursive",
+      "grammar": "start: %lark {\n start: \"a\"+\n} \"a\"",
+      "inputs": [
+        "a",
+        "aa",
+        "aaa"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_lexeme_competition",
+      "grammar": "start: \"a\" \"b\" | %lark {\nstart: \"ab\"\n} \"c\"",
+      "inputs": [
+        "ab",
+        "abc"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_greedy_regex",
+      "grammar": "start: %lark {\n start: /a+/\n} \"a\"",
+      "inputs": [
+        "aa",
+        "aaa"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_scoped_ignore",
+      "grammar": "start: \"p\" %lark {\n start: \"x\" \"y\"\n %ignore /[\\t]+/\n} \"z\"\n%ignore /[ ]+/",
+      "inputs": [
+        "pxyz",
+        "px\tyz",
+        "p xyz",
+        "px yz",
+        "pxy z",
+        "p\txyz"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_initial_skip_is_root_only",
+      "grammar": "start: \"p\" %lark {\n start: \"x\" \"y\"\n %ignore /[\\t]+/\n %llguidance {\"allow_initial_skip\":true}\n} \"z\"\n%ignore /[ ]+/",
+      "inputs": [
+        "pxyz",
+        "p\txyz",
+        "p xyz",
+        "px\ty z"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "nested_terminals",
+      "grammar": "start: %lark {\n start: N (\",\" N)*\n N: /[0-9]+/\n}\n",
+      "inputs": [
+        "1",
+        "1,2",
+        "1,",
+        "a"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "large_bound_compiles",
+      "grammar": "start: \"a\"~10000",
+      "inputs": [],
+      "expected": {
+        "accepted": [],
+        "compiled": true
+      }
+    },
+    {
+      "name": "parameter_count",
+      "grammar": "start: counted::0\ncounted::_: \"a\" counted::incr(_) %if lt(_,3)\n | \"\" %if eq(_,3)",
+      "inputs": [
+        "",
+        "a",
+        "aa",
+        "aaa",
+        "aaaa"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "parameter_slice_count",
+      "grammar": "start: count::0\ncount::_: \"a\" count::incr([0:2]) %if lt([0:2],3)\n | \"b\" count::incr([2:4]) %if lt([2:4],2)\n | \"\"",
+      "inputs": [
+        "",
+        "aaa",
+        "aabb",
+        "aaabb",
+        "aaaa",
+        "bbb",
+        "bbaa"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "parameter_permutation",
+      "grammar": "start: perm::0\nperm::_: \"X\" %if is_ones([0:3])\n | \"a\" perm::set_bit(0) %if bit_clear(0)\n | \"b\" perm::set_bit(1) %if bit_clear(1)\n | \"c\" perm::set_bit(2) %if bit_clear(2)",
+      "inputs": [
+        "abcX",
+        "acbX",
+        "cbaX",
+        "X",
+        "aX",
+        "aabcX"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "parameter_boolean",
+      "grammar": "start: pick::0\npick::_: \"X\" %if bit_count_ge(_,1)\n | \"a\" pick::set_bit(0) %if and(bit_clear(0),bit_count_lt(_,2))\n | \"b\" pick::set_bit(1) %if and(bit_clear(1),bit_count_lt(_,2))\n | \"c\" pick::set_bit(2) %if and(bit_clear(2),bit_count_lt(_,2))",
+      "inputs": [
+        "aX",
+        "abX",
+        "cbX",
+        "X",
+        "abcX",
+        "aaX"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "parameter_decrement",
+      "grammar": "start: count::3\ncount::_: \"a\" count::decr(_) %if gt(_,0)\n | \"\" %if is_zeros(_)",
+      "inputs": [
+        "aaa",
+        "aa",
+        "aaaa"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "parameter_header_requires_input",
+      "grammar": "start: a::1\na::_: \"x\"",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "parameter_missing_call_argument",
+      "grammar": "start: a\na::_: \"x\" %if eq(_,1)",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "parameter_on_nonparametric",
+      "grammar": "start: a::1\na: \"x\"",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "condition_requires_parametric_header",
+      "grammar": "start: \"x\" %if eq(_,0)",
+      "inputs": [
+        "x"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "parameter_hex64",
+      "grammar": "start: a::0xffffffffffffffff\na::_: \"x\" %if is_ones(_)",
+      "inputs": [
+        "x",
+        "y"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_integer",
+      "grammar": "start: %json {\"type\":\"integer\"}",
+      "inputs": [
+        "1",
+        "12",
+        " 1",
+        "1 ",
+        "1.0",
+        "-2",
+        "true"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_number",
+      "grammar": "start: %json {\"type\":\"number\"}",
+      "inputs": [
+        "1",
+        "1.0",
+        "1e1",
+        "1E+01",
+        "01",
+        "-0",
+        "-0.0",
+        "1 ",
+        " 1"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_number_bounds",
+      "grammar": "start: %json {\"type\":\"number\",\"minimum\":2,\"exclusiveMaximum\":4}",
+      "inputs": [
+        "1",
+        "2",
+        "2.0",
+        "3.9",
+        "4",
+        "4.0"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_integer_multiple",
+      "grammar": "start: %json {\"type\":\"integer\",\"minimum\":2,\"maximum\":20,\"multipleOf\":3}",
+      "inputs": [
+        "2",
+        "3",
+        "6",
+        "18",
+        "21",
+        "3.0"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_decimal_multiple",
+      "grammar": "start: %json {\"type\":\"number\",\"multipleOf\":0.1}",
+      "inputs": [
+        ".3",
+        "0.3",
+        "0.30",
+        "0.31",
+        "3e-1"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_string",
+      "grammar": "start: %json {\"type\":\"string\"}",
+      "inputs": [
+        "\"x\"",
+        "\"\\u0078\"",
+        "\"\\u0000\"",
+        "\"\\u007f\"",
+        "\"\\/\"",
+        "\"雪🙂\""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_string_constraints",
+      "grammar": "start: %json {\"type\":\"string\",\"minLength\":2,\"maxLength\":4,\"pattern\":\"^a\"}",
+      "inputs": [
+        "\"a\"",
+        "\"ab\"",
+        "\"abcd\"",
+        "\"abcde\"",
+        "\"ba\""
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_object_order",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"b\":{\"type\":\"integer\"},\"a\":{\"type\":\"integer\"}},\"required\":[\"a\",\"b\"],\"additionalProperties\":false}",
+      "inputs": [
+        "{\"a\":1,\"b\":2}",
+        "{\"b\":2,\"a\":1}",
+        "{ \"b\" : 2 , \"a\" : 1 }",
+        "{\"b\":2}"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_object_optional",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"string\"}},\"additionalProperties\":false}",
+      "inputs": [
+        "{}",
+        "{\"a\":1}",
+        "{\"b\":\"x\"}",
+        "{\"a\":1,\"b\":\"x\"}",
+        "{\"b\":\"x\",\"a\":1}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_additional_properties",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"integer\"}},\"additionalProperties\":{\"type\":\"integer\"}}",
+      "inputs": [
+        "{\"x\":1,\"y\":2}",
+        "{\"y\":2,\"x\":1}",
+        "{\"y\":2}",
+        "{\"y\":2,\"y\":3}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_array",
+      "grammar": "start: %json {\"type\":\"array\",\"items\":{\"type\":\"integer\"},\"minItems\":1,\"maxItems\":3}",
+      "inputs": [
+        "[]",
+        "[1]",
+        "[1,2]",
+        "[1,2,3]",
+        "[1,2,3,4]",
+        "[ 1, 2 ]",
+        "[1.0]"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_array_tuple",
+      "grammar": "start: %json {\"type\":\"array\",\"prefixItems\":[{\"type\":\"integer\"},{\"type\":\"string\"}],\"items\":false}",
+      "inputs": [
+        "[]",
+        "[1]",
+        "[1,\"x\"]",
+        "[1,\"x\",3]"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_enum",
+      "grammar": "start: %json {\"enum\":[\"x\",1,null]}",
+      "inputs": [
+        "\"x\"",
+        "\"\\u0078\"",
+        "1",
+        "1.0",
+        "null",
+        "false"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_anyof",
+      "grammar": "start: %json {\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"string\",\"pattern\":\"^x\"}]}",
+      "inputs": [
+        "1",
+        "\"x\"",
+        "\"y\"",
+        "true"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_allof",
+      "grammar": "start: %json {\"allOf\":[{\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"integer\"}},\"required\":[\"x\"]},{\"type\":\"object\",\"properties\":{\"y\":{\"type\":\"string\"}},\"required\":[\"y\"]}]}",
+      "inputs": [
+        "{\"x\":1,\"y\":\"a\"}",
+        "{\"y\":\"a\",\"x\":1}",
+        "{\"x\":1}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_false",
+      "grammar": "start: %json false",
+      "inputs": [
+        "null"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "json_unsupported_keyword",
+      "grammar": "start: %json {\"type\":\"array\",\"uniqueItems\":true}",
+      "inputs": [
+        "[]"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "json_recursive_ref",
+      "grammar": "start: %json {\"$defs\":{\"item\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/item\"}}]}},\"$ref\":\"#/$defs/item\"}",
+      "inputs": [
+        "1",
+        "[]",
+        "[1,[2]]",
+        "true"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_numeric_prefix",
+      "grammar": "start: %json {\"type\":\"integer\",\"maximum\":4} \"4\"",
+      "inputs": [
+        "44",
+        "34",
+        "54"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_oneof_original_unsupported",
+      "grammar": "start: %json {\"oneOf\":[{\"type\":\"integer\"},{\"type\":\"number\"}]}",
+      "inputs": [
+        "1",
+        "1.0",
+        "1.5"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "json_duplicate_additional_count",
+      "grammar": "start: %json {\"type\":\"object\",\"minProperties\":2}",
+      "inputs": [
+        "{\"a\":1,\"a\":2}",
+        "{\"a\":1,\"b\":2}",
+        "{\"a\":1}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_additional_escaped_keys",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"x\":{\"type\":\"integer\"}}}",
+      "inputs": [
+        "{\"\\u0078\":1}",
+        "{\"y\":1}",
+        "{\"\\u0079\":1}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_numeric_property_order",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"2\":{\"type\":\"integer\"},\"1\":{\"type\":\"integer\"}},\"required\":[\"1\",\"2\"],\"additionalProperties\":false}",
+      "inputs": [
+        "{\"2\":2,\"1\":1}",
+        "{\"1\":1,\"2\":2}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_optional_count_original_unsupported",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"integer\"}},\"minProperties\":2,\"additionalProperties\":false}",
+      "inputs": [
+        "{\"a\":1,\"b\":2}"
+      ],
+      "expected": {
+        "compiled": false
+      }
+    },
+    {
+      "name": "json_any_schema",
+      "grammar": "start: %json true",
+      "inputs": [
+        "null",
+        "1",
+        "[1,true]",
+        "{\"x\":\"雪\"}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_local_root_ref",
+      "grammar": "start: %json {\"type\":\"array\",\"items\":{\"anyOf\":[{\"type\":\"integer\"},{\"$ref\":\"#\"}]}}",
+      "inputs": [
+        "[]",
+        "[1,2]",
+        "[1,[2]]",
+        "true"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_escaped_control",
+      "grammar": "start: %json {\"const\":\"\\n\"}",
+      "inputs": [
+        "\"\\n\"",
+        "\"\\u000a\""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_object_whitespace",
+      "grammar": "start: %json {\"const\":{\"x\":\"\\n\"}}",
+      "inputs": [
+        "{\"x\":\"\\n\"}",
+        "{\"x\":\"\\u000a\"}",
+        "{ \"x\": \"\\n\" }"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_whitespace_strict_option",
+      "grammar": "start: %json {\"type\":\"object\",\"x-guidance\":{\"whitespace_flexible\":false}}",
+      "inputs": [
+        "{}",
+        "{ }",
+        "{\"a\":1}",
+        "{\"a\": 1}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_unicode_escape_option",
+      "grammar": "start: %json {\"type\":\"string\",\"x-guidance\":{\"json_allow_general_unicode_escapes\":true}}",
+      "inputs": [
+        "\"x\"",
+        "\"\\u0078\"",
+        "\"\\ud83d\\ude42\"",
+        "\"\\ud83d\""
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_custom_separator_option",
+      "grammar": "start: %json {\"type\":\"array\",\"items\":{\"type\":\"integer\"},\"x-guidance\":{\"item_separator\":\";\",\"whitespace_flexible\":false}}",
+      "inputs": [
+        "[]",
+        "[1;2]",
+        "[1,2]",
+        "[1; 2]"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_coerced_oneof_option",
+      "grammar": "start: %json {\"oneOf\":[{\"type\":\"integer\"},{\"type\":\"number\"}],\"x-guidance\":{\"coerce_one_of\":true}}",
+      "inputs": [
+        "1",
+        "1.0",
+        "1.5",
+        "true"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_unknown_annotation",
+      "grammar": "start: %json {\"type\":\"string\",\"application-tag\":\"ordinary annotation\"}",
+      "inputs": [
+        "\"x\"",
+        "1"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_lenient_option",
+      "grammar": "start: %json {\"type\":\"array\",\"uniqueItems\":true,\"x-guidance\":{\"lenient\":true}}",
+      "inputs": [
+        "[]",
+        "[1]",
+        "[1,1]"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_keyword_named_property",
+      "grammar": "start: %json {\"type\":\"object\",\"properties\":{\"minProperties\":{\"type\":\"integer\"}},\"required\":[\"minProperties\"],\"additionalProperties\":false}",
+      "inputs": [
+        "{\"minProperties\":1}",
+        "{\"minProperties\":\"x\"}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_high_precision_bound",
+      "grammar": "start: %json {\"type\":\"number\",\"exclusiveMaximum\":4}",
+      "inputs": [
+        "3.99999999999999999999999999",
+        "4.0000000000000000000"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_bound_scientific",
+      "grammar": "start: %json {\"type\":\"number\",\"minimum\":0,\"maximum\":4}",
+      "inputs": [
+        "1e0",
+        "100e-2",
+        "1E+0",
+        "0.20",
+        "2.000",
+        "4.0",
+        "04"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_float_canonical",
+      "grammar": "start: %json {\"const\":1.20}",
+      "inputs": [
+        "1.20",
+        "1.2",
+        "1.200",
+        "12e-1"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_scientific_canonical",
+      "grammar": "start: %json {\"const\":1e21}",
+      "inputs": [
+        "1000000000000000000000",
+        "1e21",
+        "1000000000000000000000.0"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_negative_zero",
+      "grammar": "start: %json {\"const\":-0.0}",
+      "inputs": [
+        "0",
+        "-0",
+        "0.0",
+        "-0.0"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_rounded_integer",
+      "grammar": "start: %json {\"const\":9007199254740993}",
+      "inputs": [
+        "9007199254740993",
+        "9007199254740992"
+      ],
+      "expected": {
+        "accepted": [
+          false,
+          true
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_saturated_integer",
+      "grammar": "start: %json {\"const\":9223372036854775807}",
+      "inputs": [
+        "9223372036854775807",
+        "9223372036854776000",
+        "9223372036854775808"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_enum_numeric_canonical",
+      "grammar": "start: %json {\"enum\":[1.0,2e1,0.0010]}",
+      "inputs": [
+        "1",
+        "1.0",
+        "20",
+        "20.0",
+        "0.001",
+        "1e-3"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    },
+    {
+      "name": "json_constant_nested_numeric_canonical",
+      "grammar": "start: %json {\"const\":{\"a\":[1.00,1e-7]}}",
+      "inputs": [
+        "{\"a\":[1,0.0000001]}",
+        "{ \"a\" : [1, 0.0000001] }",
+        "{\"a\":[1.00,1e-7]}"
+      ],
+      "expected": {
+        "accepted": [
+          true,
+          true,
+          false
+        ],
+        "compiled": true
+      }
+    }
+  ]
+}
